@@ -34,9 +34,10 @@ public final class BlueSkull {
     public static final String TYPE_FIXED = "wither_fixed";
     public static final String TYPE_MOBILE = "wither_mobile";
 
-    @Contract("null, !null, _,_,_ -> fail; !null, null, _,_,_ -> fail; null, null, !null, _,_ -> fail; !null, !null, null, _,_ -> fail")
+    @Contract("null, !null, _,_,_,_,_ -> fail; !null, null, _,_,_,_,_ -> fail; null, null, !null, _,_,_,_ -> fail; !null, !null, null, _,_,_,_ -> fail")
     public static @NonNull ItemStack create(@Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world,
-                                            @Nullable Integer skullAmount, @Nullable Double maxSkullAngle) {
+                                            @Nullable Integer skullAmount, @Nullable Double maxSkullAngle,
+                                            @Nullable Integer waves, @Nullable Double waveDelay) {
         checkPositionedArgumentsNullStates(x, z, world);
         ItemStack stack = mkDefaultRod();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Blue wither skull shot"));
@@ -44,12 +45,14 @@ public final class BlueSkull {
         NbtCompound nbt = nullableXZNbt(x, z, world, TYPE_MOBILE, TYPE_FIXED);
         if (skullAmount != null) nbt.putInt("skullAmount", skullAmount);
         if (maxSkullAngle != null) nbt.putDouble("skullAngle", maxSkullAngle);
+        if (waves != null) nbt.putInt("waves", waves);
+        if (waveDelay != null) nbt.putDouble("waveDelay", waveDelay);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
     }
     public static @NonNull ItemStack create() {
-        return create(null, null, null, null, null);
+        return create(null, null, null, null, null, null, null);
     }
 
     public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {

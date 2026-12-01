@@ -72,23 +72,33 @@ public class CommandCrafterPlugin {
             case BlueSkull.TYPE_FIXED -> {
                 JsonElement skullAmountEle = result.getExtra().get("skullAmount");
                 JsonElement maxSkullAngleEle = result.getExtra().get("skullAngle");
+                JsonElement wavesEle = result.getExtra().get("waves");
+                JsonElement waveDelayEle = result.getExtra().get("waveDelay");
+
                 Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
                 Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
 
                 int x = crafter.getBlockX();
                 int z = crafter.getBlockZ();
                 yield BlueSkull.create(x, z, crafter.getEntityWorld().getRegistryKey(),
-                        skullAmount, maxSkullAngle);
+                        skullAmount, maxSkullAngle, waves, waveDelay);
             }
             case BlueSkull.TYPE_MOBILE -> {
                 JsonElement skullAmountEle = result.getExtra().get("skullAmount");
                 JsonElement maxSkullAngleEle = result.getExtra().get("skullAngle");
+                JsonElement wavesEle = result.getExtra().get("waves");
+                JsonElement waveDelayEle = result.getExtra().get("waveDelay");
+
                 Integer skullAmount = skullAmountEle == null ? null : skullAmountEle.getAsInt();
                 Double maxSkullAngle = maxSkullAngleEle == null ? null : maxSkullAngleEle.getAsDouble();
+                Integer waves = wavesEle == null ? null : wavesEle.getAsInt();
+                Double waveDelay = waveDelayEle == null ? null : waveDelayEle.getAsDouble();
 
                 if (skullAmount == null && maxSkullAngle == null) yield BlueSkull.create();
                 yield BlueSkull.create(null, null, null,
-                        skullAmount, maxSkullAngle);
+                        skullAmount, maxSkullAngle, waves, waveDelay);
             }
             case Railgun.TYPE_STRAIGHT -> {
                 JsonElement radius = result.getExtra().get("radius");
