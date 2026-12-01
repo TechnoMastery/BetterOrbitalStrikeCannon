@@ -73,15 +73,21 @@ public final class BlueSkull {
             double maxSkullAngle = nbt.getDouble("skullAngle").orElse(ConfigHandler.getConfig().maximumSkullAngle);
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
+            int waves = nbt.getInt("waves").orElse(ConfigHandler.getConfig().defaultSkullWavesAmount);
+            double waveDelay = nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay);
+
             MinecraftServer server = world.getServer();
             if (server == null) return ActionResult.PASS;
 
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
-                }
-            }, delay));
+            server.execute(() -> {
+                for (int wave = 0; wave < waves; wave++)
+                    new Timer().schedule(new TimerTask() {
+                        @Override
+                        public void run() {
+                            server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
+                        }
+                    }, delay + (long) (wave * waveDelay));
+            });
             return ActionResult.PASS;
         } else {
             UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
