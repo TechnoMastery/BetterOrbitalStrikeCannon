@@ -946,7 +946,7 @@ public final class CommandRegister {
         }))).build());
     }
     private static void giveConcentrated(ServerPlayerEntity player, int amount, @Nullable Vec2f target) {
-        XYWorldData data = XYWorldData.unbox(player, target);
+        XYZWorldData data = XYZWorldData.unbox(player, target);
         for (int i = 0; i < amount; i++)
             give(player, ConcentratedShot.create(data.x, data.z, null, data.world));
     }
@@ -973,12 +973,19 @@ public final class CommandRegister {
 
     // ---
 
-    private record XYWorldData(Integer x, Integer z, RegistryKey<World> world) {
-        public static @NonNull XYWorldData unbox(@NonNull ServerPlayerEntity player, Vec2f target) {
+    private record XYZWorldData(Integer x, Integer y, Integer z, RegistryKey<World> world) {
+        public static @NonNull XYZWorldData unbox(@NonNull ServerPlayerEntity player, Vec2f target) {
             Integer x = target == null ? null : (int) target.x;
-            Integer z = target == null ? null : (int) target.x;
+            Integer z = target == null ? null : (int) target.y;
             RegistryKey<World> world = player.getEntityWorld().getRegistryKey();
-            return new XYWorldData(x, z, world);
+            return new XYZWorldData(x, null, z, world);
+        }
+        public static @NonNull XYZWorldData unbox(@NonNull ServerPlayerEntity player, Vec3d target) {
+            Integer x = target == null ? null : (int) target.x;
+            Integer y = target == null ? null : (int) target.y;
+            Integer z = target == null ? null : (int) target.z;
+            RegistryKey<World> world = player.getEntityWorld().getRegistryKey();
+            return new XYZWorldData(x, y, z, world);
         }
     }
 }
