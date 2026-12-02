@@ -21,6 +21,8 @@ import net.minheur.betterosc.executors.*;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
+import java.util.UUID;
+
 import static net.minecraft.server.command.CommandManager.argument;
 import static net.minecraft.server.command.CommandManager.literal;
 
@@ -646,151 +648,57 @@ public final class CommandRegister {
                                         )
                                 )
                         )
-
-                        // TOTEM STASIS
-
-                        .then(literal("totemStasis")
-                                .then(argument("pos", Vec3ArgumentType.vec3())
-                                        .executes(source -> { // TOTEM
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                            ItemStack toGive = TotemStasis.createMobile((int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                            if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.GOLD))
-                                                            .append(Text.literal("1").formatted(Formatting.GOLD, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Totem stasis !").formatted(Formatting.GOLD)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("amount", IntegerArgumentType.integer())
-                                                .executes(source -> { // TOTEM - amount
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = TotemStasis.createMobile((int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.GOLD))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GOLD, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Totem stasis !").formatted(Formatting.GOLD)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                                .then(argument("target", EntityArgumentType.player())
-                                                        .executes(source -> { // TOTEM - amount & fixed
-                                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                                return 0;
-                                                            Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                            if (amount <= 0) {
-                                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                                return 0;
-                                                            }
-                                                            ServerPlayerEntity target = EntityArgumentType.getPlayer(source, "target");
-                                                            for (int i = 0; i < amount; i++) {
-                                                                ItemStack toGive = TotemStasis.createFixed(target.getUuid(), (int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                                                if (!user.giveItemStack(toGive))
-                                                                    user.dropItem(toGive, true);
-                                                            }
-                                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                                            .append(Text.literal("Gave you ").formatted(Formatting.GOLD))
-                                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GOLD, Formatting.UNDERLINE))
-                                                                            .append(Text.literal(" Totem stasis !").formatted(Formatting.GOLD)),
-                                                                    true
-                                                            );
-                                                            return 1;
-                                                        })
-                                                )
-                                        )
-                                )
-                        )
-
-                        // TP STASIS
-
-                        .then(literal("stasis")
-                                .then(argument("pos", Vec3ArgumentType.vec3())
-                                        .executes(source -> { // STASIS
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                            ItemStack toGive = TpStasis.createMobile((int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                            if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.GRAY))
-                                                            .append(Text.literal("1").formatted(Formatting.GRAY, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Stasis !").formatted(Formatting.GRAY)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("amount", IntegerArgumentType.integer())
-                                                .executes(source -> { // STASIS - amount
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = TpStasis.createMobile((int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.GRAY))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GRAY, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Stasis !").formatted(Formatting.GRAY)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                                .then(argument("target", EntityArgumentType.player())
-                                                        .executes(source -> { // STASIS - amount & target
-                                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                                return 0;
-                                                            Vec3d pos = Vec3ArgumentType.getVec3(source, "pos");
-                                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                            if (amount <= 0) {
-                                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                                return 0;
-                                                            }
-                                                            ServerPlayerEntity target = EntityArgumentType.getPlayer(source, "target");
-                                                            for (int i = 0; i < amount; i++) {
-                                                                ItemStack toGive = TpStasis.createFixed(target.getUuid(), (int) pos.x, (int) pos.y, (int) pos.z, user.getEntityWorld().getRegistryKey());
-                                                                if (!user.giveItemStack(toGive))
-                                                                    user.dropItem(toGive, true);
-                                                            }
-                                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                                            .append(Text.literal("Gave you ").formatted(Formatting.GRAY))
-                                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GRAY, Formatting.UNDERLINE))
-                                                                            .append(Text.literal(" Stasis !").formatted(Formatting.GRAY)),
-                                                                    true
-                                                            );
-                                                            return 1;
-                                                        })
-                                                )
-                                        )
-                                )
-                        )
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildTotem(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("totemStasis").then(argument("pos", Vec3ArgumentType.vec3()).executes(source -> { // TOTEM
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveTotem(user, 1, null, Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GOLD, 1, "Totem stasis");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // TOTEM - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveTotem(user, amount(source), null, Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GOLD, amount(source), "Totem stasis");
+            return 1;
+        }).then(argument("target", EntityArgumentType.player()).executes(source -> { // TOTEM - amount & fixed
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveTotem(user, amount(source), EntityArgumentType.getPlayer(source, "target").getUuid(), Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GOLD, amount(source), "Totem stasis");
+            return 1;
+        })))).build());
+    }
+    private static void giveTotem(ServerPlayerEntity player, int amount, @Nullable UUID target, @NonNull Vec3d loc) {
+        XYZWorldData data = XYZWorldData.unbox(player, loc);
+        for (int i = 0; i < amount; i++) give(player, TotemStasis.createFixed(target, data.x, data.y, data.z, data.world));
+    }
+
+    private static void buildStasis(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("stasis").then(argument("pos", Vec3ArgumentType.vec3()).executes(source -> { // STASIS
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStasis(user, 1, null, Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GRAY, 1, "Stasis");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // STASIS - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStasis(user, amount(source), null, Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GRAY, amount(source), "Stasis");
+            return 1;
+        }).then(argument("target", EntityArgumentType.player()).executes(source -> { // STASIS - amount & target
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStasis(user, amount(source), EntityArgumentType.getPlayer(source, "target").getUuid(), Vec3ArgumentType.getVec3(source, "pos"));
+            messageGive(source, Formatting.GRAY, amount(source), "Stasis");
+            return 1;
+        })))).build());
+    }
+    private static void giveStasis(ServerPlayerEntity player, int amount, @Nullable UUID target, @NonNull Vec3d loc) {
+        XYZWorldData data = XYZWorldData.unbox(player, loc);
+        for (int i = 0; i < amount; i++) give(player, TpStasis.createFixed(target, data.x, data.y, data.z, data.world));
+    }
 
     private static void buildWolf(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("wolves").executes(source -> { // WOLVES
