@@ -431,7 +431,35 @@ public final class CommandRegister {
                                                                 true
                                                         );
                                                         return 1;
-                                                    })))
+                                                    })
+                                                    .then(argument("waves", IntegerArgumentType.integer())
+                                                            .executes(source -> {
+                                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                                                    return 0;
+                                                                int amount = IntegerArgumentType.getInteger(source, "amount");
+                                                                if (amount <= 0) {
+                                                                    source.getSource().sendError(Text.literal("Need at least 1 rod!"));
+                                                                    return 0;
+                                                                }
+                                                                int waves = IntegerArgumentType.getInteger(source, "waves");
+                                                                for (int i = 0; i < amount; i++) {
+                                                                    ItemStack toGive = BlueSkull.create(
+                                                                            null, null, null, null, null, waves, null
+                                                                    );
+                                                                    if (!user.giveItemStack(toGive))
+                                                                        user.dropItem(toGive, true);
+                                                                }
+                                                                source.getSource().sendFeedback(() -> Text.empty()
+                                                                                .append(Text.literal("Gave you ").formatted(Formatting.DARK_BLUE))
+                                                                                .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_BLUE, Formatting.UNDERLINE))
+                                                                                .append(Text.literal(" Wither shot !").formatted(Formatting.DARK_BLUE)),
+                                                                        true
+                                                                );
+                                                                return 1;
+                                                            })
+                                                    )
+                                            )
+                                    )
 
                                     // NUKE
 

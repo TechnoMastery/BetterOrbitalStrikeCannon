@@ -22,6 +22,7 @@ import net.minheur.betterosc.UsedItemsHandler;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.LoggerFactory;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -34,9 +35,10 @@ public final class BlueSkull {
     public static final String TYPE_FIXED = "wither_fixed";
     public static final String TYPE_MOBILE = "wither_mobile";
 
-    @Contract("null, !null, _,_,_ -> fail; !null, null, _,_,_ -> fail; null, null, !null, _,_ -> fail; !null, !null, null, _,_ -> fail")
+    @Contract("null, !null, _,_,_,_,_ -> fail; !null, null, _,_,_,_,_ -> fail; null, null, !null, _,_,_,_ -> fail; !null, !null, null, _,_,_,_ -> fail")
     public static @NonNull ItemStack create(@Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world,
-                                            @Nullable Integer skullAmount, @Nullable Double maxSkullAngle) {
+                                            @Nullable Integer skullAmount, @Nullable Double maxSkullAngle,
+                                            @Nullable Integer waves, @Nullable Double waveDelay) {
         checkPositionedArgumentsNullStates(x, z, world);
         ItemStack stack = mkDefaultRod();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Blue wither skull shot"));
@@ -44,12 +46,14 @@ public final class BlueSkull {
         NbtCompound nbt = nullableXZNbt(x, z, world, TYPE_MOBILE, TYPE_FIXED);
         if (skullAmount != null) nbt.putInt("skullAmount", skullAmount);
         if (maxSkullAngle != null) nbt.putDouble("skullAngle", maxSkullAngle);
+        if (waves != null) nbt.putInt("waves", waves);
+        if (waveDelay != null) nbt.putDouble("waveDelay", waveDelay);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
     }
     public static @NonNull ItemStack create() {
-        return create(null, null, null, null, null);
+        return create(null, null, null, null, null, null, null);
     }
 
     public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
@@ -70,15 +74,21 @@ public final class BlueSkull {
             double maxSkullAngle = nbt.getDouble("skullAngle").orElse(ConfigHandler.getConfig().maximumSkullAngle);
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
+            int waves = nbt.getInt("waves").orElse(ConfigHandler.getConfig().defaultSkullWavesAmount);
+            long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay) * 1000.0f);
+
             MinecraftServer server = world.getServer();
             if (server == null) return ActionResult.PASS;
 
-            server.execute(() -> new Timer().schedule(new TimerTask() {
-                @Override
-                public void run() {
-                    server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
-                }
-            }, delay));
+            server.execute(() -> {
+                for (int wave = 0; wave < waves; wave++)
+                    new Timer().schedule(new TimerTask() {
+                        @Override
+                        public void run() {
+                            server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
+                        }
+                    }, delay + (wave * waveDelay));
+            });
             return ActionResult.PASS;
         } else {
             UsedItemsHandler.getCastedFishingRods().remove(itemUUID);
