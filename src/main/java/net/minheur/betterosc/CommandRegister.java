@@ -786,76 +786,37 @@ public final class CommandRegister {
                                         )
                                 )
                         )
-
-                        // WOLVES
-
-                        .then(literal("wolves")
-                                .executes(source -> { // WOLVES
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack toGive = Wolves.createMobile();
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.GREEN))
-                                                    .append(Text.literal("1").formatted(Formatting.GREEN, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Wolves rod !").formatted(Formatting.GREEN)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> { // WOLVES - amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = Wolves.createMobile();
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.GREEN))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GREEN, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Wolves !").formatted(Formatting.GREEN)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("wolvesAmount", IntegerArgumentType.integer())
-                                                .executes(source -> {
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    int wolvesAmount = IntegerArgumentType.getInteger(source, "wolvesAmount");
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = Wolves.createMobile(wolvesAmount);
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.GREEN))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.GREEN, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Wolves !").formatted(Formatting.GREEN)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                        )
-                                )
-                        )
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildWolf(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("wolves").executes(source -> { // WOLVES
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveWolf(user, 1, null);
+            messageGive(source, Formatting.GREEN, 1, "Wolves");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // WOLVES - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
+            giveWolf(user, amount, null);
+            messageGive(source, Formatting.GREEN, amount, "Wolves");
+            return 1;
+        }).then(argument("wolvesAmount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
+            int wolvesAmount = Math.max(IntegerArgumentType.getInteger(source, "wolvesAmount"), 1);
+            giveWolf(user, amount, wolvesAmount);
+            messageGive(source, Formatting.GREEN, amount, "Wolves");
+            return 1;
+        }))).build());
+    }
+    private static void giveWolf(ServerPlayerEntity player, int amount, @Nullable Integer wolfAmount) {
+        for (int i = 0; i < amount; i++)
+            give(player, Wolves.createMobile(wolfAmount));
+    }
 
     private static void buildGiveCrashPig(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3()).executes(source -> {
