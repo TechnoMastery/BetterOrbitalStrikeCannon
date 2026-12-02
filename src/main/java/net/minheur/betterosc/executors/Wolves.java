@@ -29,13 +29,13 @@ public final class Wolves {
     public static final String TYPE_FIXED = "wolf_fixed";
     public static final String TYPE_MOBILE = "wolf_mobile";
 
-    public static @NonNull ItemStack createFixed(@Nullable UUID target, int wolfAmount) {
+    public static @NonNull ItemStack createFixed(@Nullable UUID target, @Nullable Integer wolfAmount) {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Orbital Wolf"));
         stack.set(DataComponentTypes.DAMAGE, stack.getMaxDamage() -1);
         NbtCompound nbt = new NbtCompound();
         nbt.putString("uuid", UUID.randomUUID().toString());
-        nbt.putInt("wolf_amount", wolfAmount);
+        if (wolfAmount != null) nbt.putInt("wolf_amount", wolfAmount);
 
         nbt.putString("oc_type", target == null ? TYPE_MOBILE : TYPE_FIXED);
         if (target != null) nbt.putString("target", target.toString());
@@ -47,7 +47,7 @@ public final class Wolves {
         return createFixed(target, ConfigHandler.getConfig().defaultWolfAmount);
     }
 
-    public static @NonNull ItemStack createMobile(int wolfAmount) {
+    public static @NonNull ItemStack createMobile(Integer wolfAmount) {
         return createFixed(null, wolfAmount);
     }
     public static @NonNull ItemStack createMobile() {
