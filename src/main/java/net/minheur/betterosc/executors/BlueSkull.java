@@ -22,6 +22,7 @@ import net.minheur.betterosc.UsedItemsHandler;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
+import org.slf4j.LoggerFactory;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -74,7 +75,7 @@ public final class BlueSkull {
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
             int waves = nbt.getInt("waves").orElse(ConfigHandler.getConfig().defaultSkullWavesAmount);
-            double waveDelay = nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay);
+            long waveDelay = (long) (nbt.getDouble("waveDelay").orElse(ConfigHandler.getConfig().defaultSkullWaveDelay) * 1000.0f);
 
             MinecraftServer server = world.getServer();
             if (server == null) return ActionResult.PASS;
@@ -86,7 +87,7 @@ public final class BlueSkull {
                         public void run() {
                             server.execute(() -> spawn(targetWorld, x, z, skullAmount, maxSkullAngle));
                         }
-                    }, delay + (long) (wave * waveDelay));
+                    }, delay + (wave * waveDelay));
             });
             return ActionResult.PASS;
         } else {
