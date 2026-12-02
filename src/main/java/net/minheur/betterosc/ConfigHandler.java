@@ -79,7 +79,7 @@ public final class ConfigHandler {
         private final String skullAngleDesc = "The angle defines where will look the highest skulls. 0 = horizontal, higher values mean lower, so a more concentrated shot on where the origin is. 0 min, 90 max (not recommended).";
         public final float skullRandomOffset = 2.0f;
         private final String skullRandomDesc = "Higher = more random. 0 = off.";
-        public final double defaultSkullWaveDelay = 10;
+        public final double defaultSkullWaveDelay = 5;
         public final int defaultSkullWavesAmount = 1;
     }
 }
