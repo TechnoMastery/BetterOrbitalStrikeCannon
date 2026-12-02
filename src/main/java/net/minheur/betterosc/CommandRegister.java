@@ -851,79 +851,38 @@ public final class CommandRegister {
                                         )
                                 )
                         )
-
-                        // CRASH PIG
-
-                        .then(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3())
-                                .executes(source -> {
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                    ItemStack toGive = CrashPig.create((int) target.x, (int) target.y, (int) target.z, user.getEntityWorld().getRegistryKey());
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_AQUA))
-                                                    .append(Text.literal("1").formatted(Formatting.DARK_AQUA, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" CrashPig !").formatted(Formatting.DARK_AQUA)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> {
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                            int amount = IntegerArgumentType.getInteger(source, "integer");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = CrashPig.create((int) target.x, (int) target.y, (int) target.z, user.getEntityWorld().getRegistryKey());
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_AQUA))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_AQUA, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" CrashPig !").formatted(Formatting.DARK_AQUA)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("pigAmount", IntegerArgumentType.integer())
-                                                .executes(source -> {
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    int pigAmount = IntegerArgumentType.getInteger(source, "pigAmount");
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = CrashPig.create((int) target.x, (int) target.y, (int) target.z, user.getEntityWorld().getRegistryKey(), pigAmount);
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_AQUA))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_AQUA, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" CrashPig !").formatted(Formatting.DARK_AQUA)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                        )
-                                )
-                        ))
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildGiveCrashPig(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveCrashPig(user, 1, Vec3ArgumentType.getVec3(source, "target"), null);
+            messageGive(source, Formatting.DARK_AQUA, 1, "CrashPig");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
+            giveCrashPig(user, amount, Vec3ArgumentType.getVec3(source, "target"), null);
+            messageGive(source, Formatting.DARK_AQUA, amount, "CrashPig");
+            return 1;
+        }).then(argument("pigAmount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
+            int pigAmount = Math.max(IntegerArgumentType.getInteger(source, "pigAmount"), 1);
+            giveCrashPig(user, amount, Vec3ArgumentType.getVec3(source, "target"), pigAmount);
+            messageGive(source, Formatting.DARK_AQUA, amount, "CrashPig");
+            return 1;
+        })))).build());
+    }
+    private static void giveCrashPig(ServerPlayerEntity player, int amount, @NonNull Vec3d target, @Nullable Integer pigAmount) {
+        XYZWorldData data = XYZWorldData.unbox(player, target);
+        for (int i = 0; i < amount; i++)
+            give(player, CrashPig.create(data.x, data.y, data.z, data.world, pigAmount));
+    }
 
     private static void buildGiveConcentrated(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("concentrated").executes(source -> {
