@@ -800,22 +800,18 @@ public final class CommandRegister {
             return 1;
         }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // WOLVES - amount
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            giveWolf(user, amount, null);
-            messageGive(source, Formatting.GREEN, amount, "Wolves");
+            giveWolf(user, amount(source), null);
+            messageGive(source, Formatting.GREEN, amount(source), "Wolves");
             return 1;
         }).then(argument("wolvesAmount", IntegerArgumentType.integer()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            int wolvesAmount = Math.max(IntegerArgumentType.getInteger(source, "wolvesAmount"), 1);
-            giveWolf(user, amount, wolvesAmount);
-            messageGive(source, Formatting.GREEN, amount, "Wolves");
+            giveWolf(user, amount(source), intTo1(source, "wolvesAmount"));
+            messageGive(source, Formatting.GREEN, amount(source), "Wolves");
             return 1;
         }))).build());
     }
     private static void giveWolf(ServerPlayerEntity player, int amount, @Nullable Integer wolfAmount) {
-        for (int i = 0; i < amount; i++)
-            give(player, Wolves.createMobile(wolfAmount));
+        for (int i = 0; i < amount; i++) give(player, Wolves.createMobile(wolfAmount));
     }
 
     private static void buildGiveCrashPig(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
@@ -826,23 +822,19 @@ public final class CommandRegister {
             return 1;
         }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            giveCrashPig(user, amount, Vec3ArgumentType.getVec3(source, "target"), null);
-            messageGive(source, Formatting.DARK_AQUA, amount, "CrashPig");
+            giveCrashPig(user, amount(source), Vec3ArgumentType.getVec3(source, "target"), null);
+            messageGive(source, Formatting.DARK_AQUA, amount(source), "CrashPig");
             return 1;
         }).then(argument("pigAmount", IntegerArgumentType.integer()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            int pigAmount = Math.max(IntegerArgumentType.getInteger(source, "pigAmount"), 1);
-            giveCrashPig(user, amount, Vec3ArgumentType.getVec3(source, "target"), pigAmount);
-            messageGive(source, Formatting.DARK_AQUA, amount, "CrashPig");
+            giveCrashPig(user, amount(source), Vec3ArgumentType.getVec3(source, "target"), intTo1(source, "pigAmount"));
+            messageGive(source, Formatting.DARK_AQUA, amount(source), "CrashPig");
             return 1;
         })))).build());
     }
     private static void giveCrashPig(ServerPlayerEntity player, int amount, @NonNull Vec3d target, @Nullable Integer pigAmount) {
         XYZWorldData data = XYZWorldData.unbox(player, target);
-        for (int i = 0; i < amount; i++)
-            give(player, CrashPig.create(data.x, data.y, data.z, data.world, pigAmount));
+        for (int i = 0; i < amount; i++) give(player, CrashPig.create(data.x, data.y, data.z, data.world, pigAmount));
     }
 
     private static void buildGiveConcentrated(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
@@ -853,22 +845,19 @@ public final class CommandRegister {
             return 1;
         }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            giveConcentrated(user, amount, null);
-            messageGive(source, Formatting.BLUE, amount, "Concentrated Shot");
+            giveConcentrated(user, amount(source), null);
+            messageGive(source, Formatting.BLUE, amount(source), "Concentrated Shot");
             return 1;
         }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            int amount = Math.max(IntegerArgumentType.getInteger(source, "amount"), 1);
-            giveConcentrated(user, amount, Vec2ArgumentType.getVec2(source, "target"));
-            messageGive(source, Formatting.BLUE, amount, "Concentrated Shot");
+            giveConcentrated(user, amount(source), Vec2ArgumentType.getVec2(source, "target"));
+            messageGive(source, Formatting.BLUE, amount(source), "Concentrated Shot");
             return 1;
         }))).build());
     }
     private static void giveConcentrated(ServerPlayerEntity player, int amount, @Nullable Vec2f target) {
         XYZWorldData data = XYZWorldData.unbox(player, target);
-        for (int i = 0; i < amount; i++)
-            give(player, ConcentratedShot.create(data.x, data.z, null, data.world));
+        for (int i = 0; i < amount; i++) give(player, ConcentratedShot.create(data.x, data.z, null, data.world));
     }
 
     // ---
@@ -889,6 +878,12 @@ public final class CommandRegister {
     public static boolean isOpped(@NonNull ServerCommandSource source) {
         if (!(source.getEntity() instanceof ServerPlayerEntity player)) return false;
         return source.getServer().getPlayerManager().isOperator(player.getPlayerConfigEntry());
+    }
+    public static int intTo1(CommandContext<ServerCommandSource> source, String arg) {
+        return Math.max(IntegerArgumentType.getInteger(source, arg == null ? "amount": arg), 1);
+    }
+    public static int amount(CommandContext<ServerCommandSource> source) {
+        return intTo1(source, null);
     }
 
     // ---
