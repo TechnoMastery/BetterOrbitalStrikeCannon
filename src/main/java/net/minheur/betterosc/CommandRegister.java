@@ -493,166 +493,63 @@ public final class CommandRegister {
                                         )
                                 )
                         )
-
-                        // NUKE
-
-                        .then(literal("nuke")
-                                .executes(source -> { // NUKE
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack toGive = Nuke.create(ConfigHandler.getConfig().nukeRingAmount);
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_RED))
-                                                    .append(Text.literal("1").formatted(Formatting.DARK_RED, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Nuke shot !").formatted(Formatting.DARK_RED)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> { // NUKE - amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = Nuke.create(ConfigHandler.getConfig().nukeRingAmount);
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_RED))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_RED, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Nuke shot !").formatted(Formatting.DARK_RED)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("rings", IntegerArgumentType.integer())
-                                                .executes(source -> { // NUKE - amount & rings
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    int ringAmount = IntegerArgumentType.getInteger(source, "rings");
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = Nuke.create(ringAmount);
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_RED))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_RED, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Nuke shot !").formatted(Formatting.DARK_RED)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                                .then(argument("target", Vec2ArgumentType.vec2())
-                                                        .executes(source -> { // NUKE - amount & ring & target
-                                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                                return 0;
-                                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                            if (amount <= 0) {
-                                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                                return 0;
-                                                            }
-                                                            Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                                            for (int i = 0; i < amount; i++) {
-                                                                ItemStack toGive = Nuke.create(ConfigHandler.getConfig().nukeRingAmount, (int) target.x, (int) target.y, user.getEntityWorld().getRegistryKey());
-                                                                if (!user.giveItemStack(toGive))
-                                                                    user.dropItem(toGive, true);
-                                                            }
-                                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_RED))
-                                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_RED, Formatting.UNDERLINE))
-                                                                            .append(Text.literal(" Nuke shot !").formatted(Formatting.DARK_RED)),
-                                                                    true
-                                                            );
-                                                            return 1;
-                                                        })
-                                                )
-                                        )
-                                )
-                        )
-
-                        // STAB
-
-                        .then(literal("stab")
-                                .executes(source -> { // STAB
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack toGive = Stab.create();
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    user.giveItemStack(Stab.create());
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.RED))
-                                                    .append(Text.literal("1").formatted(Formatting.RED, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Stab shot !").formatted(Formatting.RED)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> { // STAB - amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = Stab.create();
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.RED))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.RED, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Stab shot !").formatted(Formatting.RED)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("target", Vec2ArgumentType.vec2())
-                                                .executes(source -> { // STAB - amount & target
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = Stab.create((int) target.x, (int) target.y, user.getEntityWorld().getRegistryKey());
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.RED))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.RED, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Stab shot !").formatted(Formatting.RED)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                        )
-                                )
-                        )
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildNuke(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("nuke").executes(source -> { // NUKE
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveNuke(user, 1, null, null);
+            messageGive(source, Formatting.DARK_RED, 1, "Nuke shot");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // NUKE - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveNuke(user, amount(source), null, null);
+            messageGive(source, Formatting.DARK_RED, amount(source), "Nuke shot");
+            return 1;
+        }).then(argument("rings", IntegerArgumentType.integer()).executes(source -> { // NUKE - amount & rings
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveNuke(user, amount(source), null, intTo1(source, "rings"));
+            messageGive(source, Formatting.DARK_RED, amount(source), "Nuke shot");
+            return 1;
+        }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // NUKE - amount & ring & target
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveNuke(user, amount(source), Vec2ArgumentType.getVec2(source, "target"), intTo1(source, "rings"));
+            messageGive(source, Formatting.DARK_RED, amount(source), "Nuke shot");
+            return 1;
+        })))).build());
+    }
+    private static void giveNuke(ServerPlayerEntity player, int amount, @Nullable Vec2f target, @Nullable Integer ringAmount) {
+        XYZWorldData data = XYZWorldData.unbox(player, target);
+        int rings = ringAmount == null ? ConfigHandler.getConfig().nukeRingAmount : ringAmount; // todo: just pass null
+        for (int i = 0; i < amount; i++) give(player, Nuke.create(ConfigHandler.getConfig().nukeRingAmount, data.x, data.y, data.world));
+    }
+
+    private static void buildStab(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("stab").executes(source -> { // STAB
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStab(user, 1, null);
+            messageGive(source, Formatting.RED, 1, "Stab shot");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // STAB - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStab(user, amount(source), null);
+            messageGive(source, Formatting.RED, amount(source), "Stab shot");
+            return 1;
+        }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // STAB - amount & target
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveStab(user, amount(source), Vec2ArgumentType.getVec2(source, "target"));
+            messageGive(source, Formatting.RED, amount(source), "Stab shot");
+            return 1;
+        }))).build());
+    }
+    private static void giveStab(ServerPlayerEntity player, int amount, @Nullable Vec2f target) {
+        XYZWorldData data = XYZWorldData.unbox(player, target);
+        for (int i = 0; i < amount; i++) give(player, Stab.create( data.x, data.y, data.world));
+    }
 
     private static void buildTotem(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("totemStasis").then(argument("pos", Vec3ArgumentType.vec3()).executes(source -> { // TOTEM
