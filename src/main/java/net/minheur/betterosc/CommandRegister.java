@@ -134,27 +134,20 @@ public final class CommandRegister {
                         )
                 ))
 
-                // wither
-
-                .then(literal("wither")
-                        .executes(source -> {
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            int x = user.getBlockX();
-                            int z = user.getBlockZ();
-                            BlueSkull.spawn(source.getSource().getWorld(), x, z,
-                                    ConfigHandler.getConfig().skullAmount,
-                                    ConfigHandler.getConfig().maximumSkullAngle);
-                            source.getSource().sendFeedback(
-                                    () -> Text.literal("<!> Skull Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_BLUE),
-                                    true);
-                            return 1;
-                        }))
                 .build());
     }
 
     // ---
 
+    private static void buildSpawnWither(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("wither").executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            XYZWorldData target = XYZWorldData.mk(user);
+            BlueSkull.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().skullAmount, ConfigHandler.getConfig().maximumSkullAngle);
+            messageSpawn(source, Formatting.DARK_BLUE, target, "Skull Nuke");
+            return 1;
+        }).build());
+    }
     private static void buildSpawnNuke(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("nuke").executes(source -> { // NUKE
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
