@@ -271,101 +271,38 @@ public final class CommandRegister {
         giveNode.addChild(
                 literal("give")
 
-                        // DARKNESS
-
-                        .then(literal("darkness")
-                                .executes(source -> { // DARKNESS
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack giveStack = Darkness.create();
-                                    if (!user.giveItemStack(giveStack)) user.dropItem(giveStack, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_GRAY))
-                                                    .append(Text.literal("1").formatted(Formatting.DARK_GRAY, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Darkness rod !").formatted(Formatting.DARK_GRAY)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> { // DARKNESS - amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = Darkness.create();
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_GRAY))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_GRAY, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Darkness rod !").formatted(Formatting.DARK_GRAY)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("duration", IntegerArgumentType.integer())
-                                                .executes(source -> { // DARKNESS - amount & duration
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    int duration = IntegerArgumentType.getInteger(source, "duration");
-                                                    int radius = ConfigHandler.getConfig().darknessRadius;
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = Darkness.create(radius, duration);
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_GRAY))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_GRAY, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Darkness rod !").formatted(Formatting.DARK_GRAY)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                                .then(argument("radius", IntegerArgumentType.integer())
-                                                        .executes(source -> { // DARKNESS - amount & duration & radius
-                                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                                return 0;
-                                                            int duration = IntegerArgumentType.getInteger(source, "duration");
-                                                            int radius = IntegerArgumentType.getInteger(source, "radius");
-                                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                            if (amount <= 0) {
-                                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                                return 0;
-                                                            }
-                                                            for (int i = 0; i < amount; i++) {
-                                                                ItemStack toGive = Darkness.create(radius, duration);
-                                                                if (!user.giveItemStack(toGive))
-                                                                    user.dropItem(toGive, true);
-                                                            }
-                                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_GRAY))
-                                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_GRAY, Formatting.UNDERLINE))
-                                                                            .append(Text.literal(" Darkness rod !").formatted(Formatting.DARK_GRAY)),
-                                                                    true
-                                                            );
-                                                            return 1;
-                                                        })
-                                                )
-                                        )
-                                )
-                        )
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildDarkness(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("darkness").executes(source -> { // DARKNESS
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveDarkness(user, 1, null, null);
+            messageGive(source, Formatting.DARK_GRAY, amount(source), "Darkness rod");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveDarkness(user, amount(source), null, null);
+            messageGive(source, Formatting.DARK_GRAY, amount(source), "Darkness rod");
+            return 1;
+        }).then(argument("duration", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - amount & duration
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveDarkness(user, amount(source), intTo1(source, "duration"), null);
+            messageGive(source, Formatting.DARK_GRAY, amount(source), "Darkness rod");
+            return 1;
+        }).then(argument("radius", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - amount & duration & radius
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveDarkness(user, amount(source), intTo1(source, "duration"), intTo1(source, "radius"));
+            messageGive(source, Formatting.DARK_GRAY, amount(source), "Darkness rod");
+            return 1;
+        })))).build());
+    }
+    private static void giveDarkness(ServerPlayerEntity player, int amount, @Nullable Integer duration, @Nullable Integer radius) {
+        for (int i = 0; i < amount; i++) give(player, Darkness.create(radius, duration));
+    }
 
     private static void buildRailgun(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
