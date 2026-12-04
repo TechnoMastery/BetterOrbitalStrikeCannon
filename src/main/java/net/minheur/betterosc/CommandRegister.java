@@ -426,78 +426,33 @@ public final class CommandRegister {
                                         )
                                 )
                         ))
-
-                        // wither
-
-                        .then(literal("wither")
-                                .executes(source -> {
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack toGive = BlueSkull.create();
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_BLUE))
-                                                    .append(Text.literal("1").formatted(Formatting.DARK_BLUE, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Wither shot !").formatted(Formatting.DARK_BLUE)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> {
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = BlueSkull.create();
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.DARK_BLUE))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_BLUE, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Wither shot !").formatted(Formatting.DARK_BLUE)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("waves", IntegerArgumentType.integer())
-                                                .executes(source -> {
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 rod!"));
-                                                        return 0;
-                                                    }
-                                                    int waves = IntegerArgumentType.getInteger(source, "waves");
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = BlueSkull.create(
-                                                                null, null, null, null, null, waves, null
-                                                        );
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.DARK_BLUE))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.DARK_BLUE, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Wither shot !").formatted(Formatting.DARK_BLUE)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                        )
-                                )
-                        )
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildWither(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("wither").executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveWither(user, 1, null);
+            messageGive(source, Formatting.DARK_BLUE, 1, "Wither shot");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveWither(user, amount(source), null);
+            messageGive(source, Formatting.DARK_BLUE, amount(source), "Wither shot");
+            return 1;
+        }).then(argument("waves", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveWither(user, amount(source), intTo1(source, "waves"));
+            messageGive(source, Formatting.DARK_BLUE, amount(source), "Wither shot");
+            return 1;
+        }))).build());
+    }
+    private static void giveWither(ServerPlayerEntity player, int amount, @Nullable Integer waves) {
+        for (int i = 0; i < amount; i++) give(player, BlueSkull.create(null, null, null, null, null, waves, null));
+    }
 
     private static void buildNuke(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("nuke").executes(source -> { // NUKE
