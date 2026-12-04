@@ -4,8 +4,13 @@
   "version": "${version}",
   "name": "betterOSC",
   "description": "",
-  "authors": [],
-  "contact": {},
+  "authors": ["Minheur2000"],
+  "contact": {
+    "discord": "https://discord.gg/Hvr5Pa22NW",
+    "homepage": "https://technomastery.github.io/pages/mc-mods/#betterosc",
+    "sources": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon/",
+    "issues": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon/issues"
+  },
   "license": "MIT",
   "icon": "assets/betterosc/icon.png",
   "environment": "*",
