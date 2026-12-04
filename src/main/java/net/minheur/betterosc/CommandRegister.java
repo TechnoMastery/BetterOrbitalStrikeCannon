@@ -221,34 +221,25 @@ public final class CommandRegister {
                         )
                 )
 
-                // WOLVES
-
-                .then(literal("wolves")
-                        .executes(source -> { // WOLVES
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            int amount = ConfigHandler.getConfig().defaultWolfAmount;
-                            Wolves.spawn(user, amount);
-                            source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
-                            return 1;
-                        })
-                        .then(argument("amount", IntegerArgumentType.integer())
-                                .executes(source -> { // WOLVES - amount
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                    Wolves.spawn(user, amount);
-                                    source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
-                                    return 1;
-                                })
-                        )
-                )
-
                 .build());
     }
 
     // ---
 
+    private static void buildSpawnWolves(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("wolves").executes(source -> { // WOLVES
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int amount = ConfigHandler.getConfig().defaultWolfAmount;
+            Wolves.spawn(user, amount);
+            source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // WOLVES - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            Wolves.spawn(user, amount(source));
+            source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount(source) + " is coming").formatted(Formatting.AQUA), true);
+            return 1;
+        })).build());
+    }
     private static void buildSpawnCrashPig(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3()).executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
