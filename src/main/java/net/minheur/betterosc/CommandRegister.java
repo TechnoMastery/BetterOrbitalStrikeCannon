@@ -39,217 +39,6 @@ public final class CommandRegister {
             regGive(give);
             regSpawn(spawn);
 
-            dispatcher.register(
-                    literal("orbitalCannon")
-
-                            /*
-                             * SPAWN BLOCK - instant usage
-                             */
-
-                            .then(literal("spawn").requires(CommandRegister::isOpped)
-
-                                    // DARKNESS
-
-                                    .then(literal("darkness")
-                                            .executes(source -> { // DARKNESS
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                int duration = ConfigHandler.getConfig().darknessDuration;
-                                                int radius = ConfigHandler.getConfig().darknessRadius;
-                                                Darkness.apply(user, radius, duration);
-                                                source.getSource().sendFeedback(() ->
-                                                                Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                                                        true);
-                                                return 1;
-                                            })
-                                            .then(argument("duration", IntegerArgumentType.integer())
-                                                    .executes(source -> { // DARKNESS - duration
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                            return 0;
-                                                        int duration = IntegerArgumentType.getInteger(source, "duration");
-                                                        int radius = ConfigHandler.getConfig().darknessRadius;
-                                                        Darkness.apply(user, radius, duration);
-                                                        source.getSource().sendFeedback(() ->
-                                                                        Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                                                                true);
-                                                        return 1;
-                                                    })
-                                                    .then(argument("radius", IntegerArgumentType.integer())
-                                                            .executes(source -> { // DARKNESS - duration & radius
-                                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                                    return 0;
-                                                                int duration = IntegerArgumentType.getInteger(source, "duration");
-                                                                int radius = IntegerArgumentType.getInteger(source, "radius");
-                                                                Darkness.apply(user, radius, duration);
-                                                                source.getSource().sendFeedback(() ->
-                                                                                Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                                                                        true);
-                                                                return 1;
-                                                            }))
-                                            )
-                                    )
-
-                                    // RAILGUN
-
-                                    .then(literal("railgun").then(literal("straight")
-                                            .executes(source -> { // RAILGUN
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                double spreadRadius = ConfigHandler.getConfig().railgunSpreadRadius;
-                                                Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
-                                                source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
-                                                return 1;
-                                            })
-                                            .then(argument("radius", DoubleArgumentType.doubleArg())
-                                                    .executes(source -> { // RAILGUN - spread radius
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                            return 0;
-                                                        double spreadRadius = DoubleArgumentType.getDouble(source, "radius");
-                                                        Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
-                                                        source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
-                                                        return 1;
-                                                    })
-                                            )
-                                    ))
-
-                                    // wither
-
-                                    .then(literal("wither")
-                                            .executes(source -> {
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                int x = user.getBlockX();
-                                                int z = user.getBlockZ();
-                                                BlueSkull.spawn(source.getSource().getWorld(), x, z,
-                                                        ConfigHandler.getConfig().skullAmount,
-                                                        ConfigHandler.getConfig().maximumSkullAngle);
-                                                source.getSource().sendFeedback(
-                                                        () -> Text.literal("<!> Skull Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_BLUE),
-                                                        true);
-                                                return 1;
-                                            }))
-
-                                    // NUKE
-
-                                    .then(literal("nuke")
-                                            .executes(source -> { // NUKE
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                int x = user.getBlockX();
-                                                int z = user.getBlockZ();
-                                                int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
-                                                Nuke.spawn(source.getSource().getWorld(), x, z, ringAmount);
-                                                source.getSource().sendFeedback(
-                                                        () -> Text.literal("<!> Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_RED),
-                                                        true);
-                                                return 1;
-                                            })
-                                            .then(argument("target", Vec2ArgumentType.vec2())
-                                                    .executes(source -> { // NUKE - x z
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                                            return 0;
-                                                        Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                                        int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
-                                                        Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
-                                                        source.getSource().sendFeedback(
-                                                                () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
-                                                                true);
-                                                        return 1;
-                                                    })
-                                                    .then(argument("ringAmount", IntegerArgumentType.integer())
-                                                            .executes(source -> { // NUKE - x z & ring amount
-                                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                                                    return 0;
-                                                                Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                                                int ringAmount = IntegerArgumentType.getInteger(source, "ringAmount");
-                                                                Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
-                                                                source.getSource().sendFeedback(
-                                                                        () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
-                                                                        true);
-                                                                return 1;
-                                                            })
-                                                    )
-                                            )
-                                    )
-
-                                    // STAB
-
-                                    .then(literal("stab")
-                                            .executes(source -> { // STAB
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                int x = user.getBlockX();
-                                                int z = user.getBlockZ();
-                                                Stab.spawn(source.getSource().getWorld(), x, z);
-                                                source.getSource().sendFeedback(
-                                                        () -> Text.literal("<!> Stab Incoming <!> x " + x + " z " + z).formatted(Formatting.RED),
-                                                        true);
-                                                return 1;
-                                            })
-                                            .then(argument("target", Vec2ArgumentType.vec2())
-                                                    .executes(source -> { // STAB - x z
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                                            return 0;
-                                                        Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                                        Stab.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y);
-                                                        source.getSource().sendFeedback(
-                                                                () -> Text.literal("<!> Stab Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.RED),
-                                                                true);
-                                                        return 1;
-                                                    })
-                                            )
-                                    )
-
-                                    // WOLVES
-
-                                    .then(literal("wolves")
-                                            .executes(source -> { // WOLVES
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                int amount = ConfigHandler.getConfig().defaultWolfAmount;
-                                                Wolves.spawn(user, amount);
-                                                source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
-                                                return 1;
-                                            })
-                                            .then(argument("amount", IntegerArgumentType.integer())
-                                                    .executes(source -> { // WOLVES - amount
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                            return 0;
-                                                        int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                        Wolves.spawn(user, amount);
-                                                        source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
-                                                        return 1;
-                                                    })
-                                            )
-                                    )
-
-                                    // CRASH PIG
-
-                                    .then(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3())
-                                            .executes(source -> {
-                                                if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                    return 0;
-                                                Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                                int pigAmount = ConfigHandler.getConfig().pigAmount;
-                                                CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
-                                                source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
-                                                return 1;
-                                            })
-                                            .then(argument("pigAmount", IntegerArgumentType.integer())
-                                                    .executes(source -> {
-                                                        if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                            return 0;
-                                                        Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                                        int pigAmount = IntegerArgumentType.getInteger(source, "pigAmount");
-                                                        CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
-                                                        source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
-                                                        return 1;
-                                                    })
-                                            )
-                                    ))
-                            )
-            );
-
             dispatcher.register(literal("show").executes(source -> {
                 if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
 
@@ -279,7 +68,211 @@ public final class CommandRegister {
         buildGiveCrashPig(giveNode);
         buildGiveConcentrated(giveNode);
     }
-    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
+    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {
+        // DARKNESS
+
+        spawnNode.addChild(literal("darkness")
+                .executes(source -> { // DARKNESS
+                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                        return 0;
+                    int duration = ConfigHandler.getConfig().darknessDuration;
+                    int radius = ConfigHandler.getConfig().darknessRadius;
+                    Darkness.apply(user, radius, duration);
+                    source.getSource().sendFeedback(() ->
+                                    Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
+                            true);
+                    return 1;
+                })
+                .then(argument("duration", IntegerArgumentType.integer())
+                        .executes(source -> { // DARKNESS - duration
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            int duration = IntegerArgumentType.getInteger(source, "duration");
+                            int radius = ConfigHandler.getConfig().darknessRadius;
+                            Darkness.apply(user, radius, duration);
+                            source.getSource().sendFeedback(() ->
+                                            Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
+                                    true);
+                            return 1;
+                        })
+                        .then(argument("radius", IntegerArgumentType.integer())
+                                .executes(source -> { // DARKNESS - duration & radius
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                        return 0;
+                                    int duration = IntegerArgumentType.getInteger(source, "duration");
+                                    int radius = IntegerArgumentType.getInteger(source, "radius");
+                                    Darkness.apply(user, radius, duration);
+                                    source.getSource().sendFeedback(() ->
+                                                    Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
+                                            true);
+                                    return 1;
+                                }))
+                )
+
+
+                // RAILGUN
+
+                .then(literal("railgun").then(literal("straight")
+                        .executes(source -> { // RAILGUN
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            double spreadRadius = ConfigHandler.getConfig().railgunSpreadRadius;
+                            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
+                            source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
+                            return 1;
+                        })
+                        .then(argument("radius", DoubleArgumentType.doubleArg())
+                                .executes(source -> { // RAILGUN - spread radius
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                        return 0;
+                                    double spreadRadius = DoubleArgumentType.getDouble(source, "radius");
+                                    Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
+                                    source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
+                                    return 1;
+                                })
+                        )
+                ))
+
+                // wither
+
+                .then(literal("wither")
+                        .executes(source -> {
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            int x = user.getBlockX();
+                            int z = user.getBlockZ();
+                            BlueSkull.spawn(source.getSource().getWorld(), x, z,
+                                    ConfigHandler.getConfig().skullAmount,
+                                    ConfigHandler.getConfig().maximumSkullAngle);
+                            source.getSource().sendFeedback(
+                                    () -> Text.literal("<!> Skull Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_BLUE),
+                                    true);
+                            return 1;
+                        }))
+
+                // NUKE
+
+                .then(literal("nuke")
+                        .executes(source -> { // NUKE
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            int x = user.getBlockX();
+                            int z = user.getBlockZ();
+                            int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
+                            Nuke.spawn(source.getSource().getWorld(), x, z, ringAmount);
+                            source.getSource().sendFeedback(
+                                    () -> Text.literal("<!> Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_RED),
+                                    true);
+                            return 1;
+                        })
+                        .then(argument("target", Vec2ArgumentType.vec2())
+                                .executes(source -> { // NUKE - x z
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
+                                        return 0;
+                                    Vec2f target = Vec2ArgumentType.getVec2(source, "target");
+                                    int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
+                                    Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
+                                    source.getSource().sendFeedback(
+                                            () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
+                                            true);
+                                    return 1;
+                                })
+                                .then(argument("ringAmount", IntegerArgumentType.integer())
+                                        .executes(source -> { // NUKE - x z & ring amount
+                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
+                                                return 0;
+                                            Vec2f target = Vec2ArgumentType.getVec2(source, "target");
+                                            int ringAmount = IntegerArgumentType.getInteger(source, "ringAmount");
+                                            Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
+                                            source.getSource().sendFeedback(
+                                                    () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
+                                                    true);
+                                            return 1;
+                                        })
+                                )
+                        )
+                )
+
+                // STAB
+
+                .then(literal("stab")
+                        .executes(source -> { // STAB
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            int x = user.getBlockX();
+                            int z = user.getBlockZ();
+                            Stab.spawn(source.getSource().getWorld(), x, z);
+                            source.getSource().sendFeedback(
+                                    () -> Text.literal("<!> Stab Incoming <!> x " + x + " z " + z).formatted(Formatting.RED),
+                                    true);
+                            return 1;
+                        })
+                        .then(argument("target", Vec2ArgumentType.vec2())
+                                .executes(source -> { // STAB - x z
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
+                                        return 0;
+                                    Vec2f target = Vec2ArgumentType.getVec2(source, "target");
+                                    Stab.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y);
+                                    source.getSource().sendFeedback(
+                                            () -> Text.literal("<!> Stab Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.RED),
+                                            true);
+                                    return 1;
+                                })
+                        )
+                )
+
+                // WOLVES
+
+                .then(literal("wolves")
+                        .executes(source -> { // WOLVES
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            int amount = ConfigHandler.getConfig().defaultWolfAmount;
+                            Wolves.spawn(user, amount);
+                            source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
+                            return 1;
+                        })
+                        .then(argument("amount", IntegerArgumentType.integer())
+                                .executes(source -> { // WOLVES - amount
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                        return 0;
+                                    int amount = IntegerArgumentType.getInteger(source, "amount");
+                                    Wolves.spawn(user, amount);
+                                    source.getSource().sendFeedback(() -> Text.literal("A bone army of " + amount + " is coming").formatted(Formatting.AQUA), true);
+                                    return 1;
+                                })
+                        )
+                )
+
+                // CRASH PIG
+
+                .then(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3())
+                        .executes(source -> {
+                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                return 0;
+                            Vec3d target = Vec3ArgumentType.getVec3(source, "target");
+                            int pigAmount = ConfigHandler.getConfig().pigAmount;
+                            CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
+                            source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
+                            return 1;
+                        })
+                        .then(argument("pigAmount", IntegerArgumentType.integer())
+                                .executes(source -> {
+                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
+                                        return 0;
+                                    Vec3d target = Vec3ArgumentType.getVec3(source, "target");
+                                    int pigAmount = IntegerArgumentType.getInteger(source, "pigAmount");
+                                    CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
+                                    source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
+                                    return 1;
+                                })
+                        )
+                )).build());
+    }
+
+    // ---
+
+    // spawners...
 
     // ---
 
