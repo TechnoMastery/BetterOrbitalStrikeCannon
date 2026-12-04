@@ -244,35 +244,27 @@ public final class CommandRegister {
                         )
                 )
 
-                // CRASH PIG
-
-                .then(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3())
-                        .executes(source -> {
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                            int pigAmount = ConfigHandler.getConfig().pigAmount;
-                            CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
-                            source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
-                            return 1;
-                        })
-                        .then(argument("pigAmount", IntegerArgumentType.integer())
-                                .executes(source -> {
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    Vec3d target = Vec3ArgumentType.getVec3(source, "target");
-                                    int pigAmount = IntegerArgumentType.getInteger(source, "pigAmount");
-                                    CrashPig.spawn(user.getEntityWorld(), (int) target.x, (int) target.y, (int) target.z, pigAmount);
-                                    source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
-                                    return 1;
-                                })
-                        )
-                )).build());
+                .build());
     }
 
     // ---
 
-    // spawners...
+    private static void buildSpawnCrashPig(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("crashPig").then(argument("target", Vec3ArgumentType.vec3()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            XYZWorldData target = XYZWorldData.unbox(user, Vec3ArgumentType.getVec3(source, "target"));
+            int pigAmount = ConfigHandler.getConfig().pigAmount;
+            CrashPig.spawn(user.getEntityWorld(), target.x, target.y, target.z, pigAmount);
+            source.getSource().sendFeedback(() -> Text.literal("A pig army of " + pigAmount + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
+            return 1;
+        }).then(argument("pigAmount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            XYZWorldData target = XYZWorldData.unbox(user, Vec3ArgumentType.getVec3(source, "target"));
+            CrashPig.spawn(user.getEntityWorld(), target.x, target.y, target.z, intTo1(source, "pigAmount"));
+            source.getSource().sendFeedback(() -> Text.literal("A pig army of " + intTo1(source, "pigAmount") + " will crash your enemies...").formatted(Formatting.DARK_AQUA), true);
+            return 1;
+        }))).build());
+    }
 
     // ---
 
