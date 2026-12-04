@@ -18,6 +18,7 @@ import net.minecraft.util.math.Vec2f;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 import net.minheur.betterosc.executors.*;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -542,6 +543,10 @@ public final class CommandRegister {
             Integer z = target == null ? null : (int) target.z;
             RegistryKey<World> world = player.getEntityWorld().getRegistryKey();
             return new XYZWorldData(x, y, z, world);
+        }
+        @Contract("_ -> new")
+        public static @NonNull XYZWorldData mk(@NonNull ServerPlayerEntity player) {
+            return new XYZWorldData(player.getBlockX(), player.getBlockY(), player.getBlockZ(), null);
         }
     }
 }
