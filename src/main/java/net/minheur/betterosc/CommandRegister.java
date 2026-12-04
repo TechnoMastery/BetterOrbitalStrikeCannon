@@ -268,14 +268,14 @@ public final class CommandRegister {
     }
 
     private static void regGive(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
-        buildDarkness(giveNode);
-        buildRailgun(giveNode);
-        buildWither(giveNode);
-        buildNuke(giveNode);
-        buildStab(giveNode);
-        buildTotem(giveNode);
-        buildStasis(giveNode);
-        buildWolf(giveNode);
+        buildGiveDarkness(giveNode);
+        buildGiveRailgun(giveNode);
+        buildGiveWither(giveNode);
+        buildGiveNuke(giveNode);
+        buildGiveStab(giveNode);
+        buildGiveTotem(giveNode);
+        buildGiveStasis(giveNode);
+        buildGiveWolf(giveNode);
         buildGiveCrashPig(giveNode);
         buildGiveConcentrated(giveNode);
     }
@@ -283,7 +283,7 @@ public final class CommandRegister {
 
     // ---
 
-    private static void buildDarkness(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveDarkness(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("darkness").executes(source -> { // DARKNESS
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveDarkness(user, 1, null, null);
@@ -310,7 +310,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, Darkness.create(radius, duration));
     }
 
-    private static void buildRailgun(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveRailgun(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveRailgun(user, 1, null);
@@ -332,7 +332,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, Railgun.createStraight(radius));
     }
 
-    private static void buildWither(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveWither(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("wither").executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveWither(user, 1, null);
@@ -354,7 +354,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, BlueSkull.create(null, null, null, null, null, waves, null));
     }
 
-    private static void buildNuke(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveNuke(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("nuke").executes(source -> { // NUKE
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveNuke(user, 1, null, null);
@@ -383,7 +383,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, Nuke.create(rings, data.x, data.y, data.world));
     }
 
-    private static void buildStab(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveStab(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("stab").executes(source -> { // STAB
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveStab(user, 1, null);
@@ -406,7 +406,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, Stab.create( data.x, data.y, data.world));
     }
 
-    private static void buildTotem(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveTotem(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("totemStasis").then(argument("pos", Vec3ArgumentType.vec3()).executes(source -> { // TOTEM
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveTotem(user, 1, null, Vec3ArgumentType.getVec3(source, "pos"));
@@ -429,7 +429,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, TotemStasis.createFixed(target, data.x, data.y, data.z, data.world));
     }
 
-    private static void buildStasis(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveStasis(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("stasis").then(argument("pos", Vec3ArgumentType.vec3()).executes(source -> { // STASIS
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveStasis(user, 1, null, Vec3ArgumentType.getVec3(source, "pos"));
@@ -452,7 +452,7 @@ public final class CommandRegister {
         for (int i = 0; i < amount; i++) give(player, TpStasis.createFixed(target, data.x, data.y, data.z, data.world));
     }
 
-    private static void buildWolf(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+    private static void buildGiveWolf(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("wolves").executes(source -> { // WOLVES
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
             giveWolf(user, 1, null);
