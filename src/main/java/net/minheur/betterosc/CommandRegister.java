@@ -69,7 +69,15 @@ public final class CommandRegister {
         buildGiveCrashPig(giveNode);
         buildGiveConcentrated(giveNode);
     }
-    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
+    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {
+        buildSpawnDarkness(spawnNode);
+        buildSpawnRailgun(spawnNode);
+        buildSpawnWither(spawnNode);
+        buildSpawnNuke(spawnNode);
+        buildSpawnStab(spawnNode);
+        buildSpawnWolves(spawnNode);
+        buildSpawnCrashPig(spawnNode);
+    }
 
     // ---
 
