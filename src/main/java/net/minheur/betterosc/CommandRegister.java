@@ -268,10 +268,16 @@ public final class CommandRegister {
     }
 
     private static void regGive(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
-        giveNode.addChild(
-                literal("give")
-
-                        .build());
+        buildDarkness(giveNode);
+        buildRailgun(giveNode);
+        buildWither(giveNode);
+        buildNuke(giveNode);
+        buildStab(giveNode);
+        buildTotem(giveNode);
+        buildStasis(giveNode);
+        buildWolf(giveNode);
+        buildGiveCrashPig(giveNode);
+        buildGiveConcentrated(giveNode);
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
