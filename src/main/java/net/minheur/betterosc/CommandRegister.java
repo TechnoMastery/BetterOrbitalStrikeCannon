@@ -150,55 +150,32 @@ public final class CommandRegister {
                                     true);
                             return 1;
                         }))
-
-                // NUKE
-
-                .then(literal("nuke")
-                        .executes(source -> { // NUKE
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            int x = user.getBlockX();
-                            int z = user.getBlockZ();
-                            int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
-                            Nuke.spawn(source.getSource().getWorld(), x, z, ringAmount);
-                            source.getSource().sendFeedback(
-                                    () -> Text.literal("<!> Nuke Incoming <!> x " + x + " z " + z).formatted(Formatting.DARK_RED),
-                                    true);
-                            return 1;
-                        })
-                        .then(argument("target", Vec2ArgumentType.vec2())
-                                .executes(source -> { // NUKE - x z
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                        return 0;
-                                    Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                    int ringAmount = ConfigHandler.getConfig().nukeRingAmount;
-                                    Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
-                                    source.getSource().sendFeedback(
-                                            () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
-                                            true);
-                                    return 1;
-                                })
-                                .then(argument("ringAmount", IntegerArgumentType.integer())
-                                        .executes(source -> { // NUKE - x z & ring amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                                return 0;
-                                            Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                            int ringAmount = IntegerArgumentType.getInteger(source, "ringAmount");
-                                            Nuke.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y, ringAmount);
-                                            source.getSource().sendFeedback(
-                                                    () -> Text.literal("<!> Nuke Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.DARK_RED),
-                                                    true);
-                                            return 1;
-                                        })
-                                )
-                        )
-                )
-
                 .build());
     }
 
     // ---
 
+    private static void buildSpawnNuke(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("nuke").executes(source -> { // NUKE
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            XYZWorldData target = XYZWorldData.mk(user);
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().nukeRingAmount);
+            messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
+            return 1;
+        }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // NUKE - x z
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
+            XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.y, ConfigHandler.getConfig().nukeRingAmount);
+            messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
+            return 1;
+        }).then(argument("ringAmount", IntegerArgumentType.integer()).executes(source -> { // NUKE - x z & ring amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
+            XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.y, intTo1(source, "ringAmount"));
+            messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
+            return 1;
+        }))).build());
+    }
     private static void buildSpawnStab(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("stab").executes(source -> { // STAB
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
