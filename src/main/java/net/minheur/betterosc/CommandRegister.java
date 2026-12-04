@@ -194,39 +194,26 @@ public final class CommandRegister {
                         )
                 )
 
-                // STAB
-
-                .then(literal("stab")
-                        .executes(source -> { // STAB
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            int x = user.getBlockX();
-                            int z = user.getBlockZ();
-                            Stab.spawn(source.getSource().getWorld(), x, z);
-                            source.getSource().sendFeedback(
-                                    () -> Text.literal("<!> Stab Incoming <!> x " + x + " z " + z).formatted(Formatting.RED),
-                                    true);
-                            return 1;
-                        })
-                        .then(argument("target", Vec2ArgumentType.vec2())
-                                .executes(source -> { // STAB - x z
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity))
-                                        return 0;
-                                    Vec2f target = Vec2ArgumentType.getVec2(source, "target");
-                                    Stab.spawn(source.getSource().getWorld(), (int) target.x, (int) target.y);
-                                    source.getSource().sendFeedback(
-                                            () -> Text.literal("<!> Stab Incoming <!> x " + target.x + " z " + target.y).formatted(Formatting.RED),
-                                            true);
-                                    return 1;
-                                })
-                        )
-                )
-
                 .build());
     }
 
     // ---
 
+    private static void buildSpawnStab(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("stab").executes(source -> { // STAB
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            XYZWorldData target = XYZWorldData.mk(user);
+            Stab.spawn(source.getSource().getWorld(), target.x, target.z);
+            messageSpawn(source, Formatting.RED, target, "Stab");
+            return 1;
+        }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // STAB - x z
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
+            XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
+            Stab.spawn(source.getSource().getWorld(), target.x, target.y);
+            messageSpawn(source, Formatting.RED, target, "Stab");
+            return 1;
+        })).build());
+    }
     private static void buildSpawnWolves(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("wolves").executes(source -> { // WOLVES
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
