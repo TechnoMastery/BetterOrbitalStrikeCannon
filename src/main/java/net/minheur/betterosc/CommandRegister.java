@@ -361,76 +361,33 @@ public final class CommandRegister {
                                         )
                                 )
                         )
-
-                        // RAILGUN
-
-                        .then(literal("railgun").then(literal("straight")
-                                .executes(source -> { // RAILGUN
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    ItemStack toGive = Railgun.createStraight();
-                                    if (!user.giveItemStack(toGive)) user.dropItem(toGive, true);
-                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                    .append(Text.literal("Gave you ").formatted(Formatting.YELLOW))
-                                                    .append(Text.literal("1").formatted(Formatting.YELLOW, Formatting.UNDERLINE))
-                                                    .append(Text.literal(" Railgun !").formatted(Formatting.YELLOW)),
-                                            true
-                                    );
-                                    return 1;
-                                })
-                                .then(argument("amount", IntegerArgumentType.integer())
-                                        .executes(source -> { // RAILGUN - amount
-                                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                return 0;
-                                            int amount = IntegerArgumentType.getInteger(source, "amount");
-                                            if (amount <= 0) {
-                                                source.getSource().sendError(Text.literal("Need at least 1 railfun!"));
-                                                return 0;
-                                            }
-                                            for (int i = 0; i < amount; i++) {
-                                                ItemStack toGive = Railgun.createStraight();
-                                                if (!user.giveItemStack(toGive))
-                                                    user.dropItem(toGive, true);
-                                            }
-                                            source.getSource().sendFeedback(() -> Text.empty()
-                                                            .append(Text.literal("Gave you ").formatted(Formatting.YELLOW))
-                                                            .append(Text.literal(String.valueOf(amount)).formatted(Formatting.YELLOW, Formatting.UNDERLINE))
-                                                            .append(Text.literal(" Railgun !").formatted(Formatting.YELLOW)),
-                                                    true
-                                            );
-                                            return 1;
-                                        })
-                                        .then(argument("radius", DoubleArgumentType.doubleArg())
-                                                .executes(source -> { // RAILGUN - amount & radius
-                                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                                        return 0;
-                                                    double radius = DoubleArgumentType.getDouble(source, "radius");
-                                                    int amount = IntegerArgumentType.getInteger(source, "amount");
-                                                    if (amount <= 0) {
-                                                        source.getSource().sendError(Text.literal("Need at least 1 railgun!"));
-                                                        return 0;
-                                                    }
-                                                    for (int i = 0; i < amount; i++) {
-                                                        ItemStack toGive = Railgun.createStraight(radius);
-                                                        if (!user.giveItemStack(toGive))
-                                                            user.dropItem(toGive, true);
-                                                    }
-                                                    source.getSource().sendFeedback(() -> Text.empty()
-                                                                    .append(Text.literal("Gave you ").formatted(Formatting.YELLOW))
-                                                                    .append(Text.literal(String.valueOf(amount)).formatted(Formatting.YELLOW, Formatting.UNDERLINE))
-                                                                    .append(Text.literal(" Railgun !").formatted(Formatting.YELLOW)),
-                                                            true
-                                                    );
-                                                    return 1;
-                                                })
-                                        )
-                                )
-                        ))
                         .build());
     }
     private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
+
+    private static void buildRailgun(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveRailgun(user, 1, null);
+            messageGive(source, Formatting.YELLOW, 1, "Railgun");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> { // RAILGUN - amount
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveRailgun(user, amount(source), null);
+            messageGive(source, Formatting.YELLOW, amount(source), "Railgun");
+            return 1;
+        }).then(argument("radius", DoubleArgumentType.doubleArg()).executes(source -> { // RAILGUN - amount & radius
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveRailgun(user, amount(source), DoubleArgumentType.getDouble(source, "radius"));
+            messageGive(source, Formatting.YELLOW, amount(source), "Railgun");
+            return 1;
+        })))).build());
+    }
+    private static void giveRailgun(ServerPlayerEntity player, int amount, @Nullable Double radius) {
+        for (int i = 0; i < amount; i++) give(player, Railgun.createStraight(radius));
+    }
 
     private static void buildWither(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("wither").executes(source -> {
