@@ -110,35 +110,24 @@ public final class CommandRegister {
                                 }))
                 )
 
-
-                // RAILGUN
-
-                .then(literal("railgun").then(literal("straight")
-                        .executes(source -> { // RAILGUN
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            double spreadRadius = ConfigHandler.getConfig().railgunSpreadRadius;
-                            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
-                            source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
-                            return 1;
-                        })
-                        .then(argument("radius", DoubleArgumentType.doubleArg())
-                                .executes(source -> { // RAILGUN - spread radius
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    double spreadRadius = DoubleArgumentType.getDouble(source, "radius");
-                                    Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), spreadRadius);
-                                    source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
-                                    return 1;
-                                })
-                        )
-                ))
-
                 .build());
     }
 
     // ---
 
+    private static void buildSpawnRailgun(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), ConfigHandler.getConfig().railgunSpreadRadius);
+            source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
+            return 1;
+        }).then(argument("radius", DoubleArgumentType.doubleArg()).executes(source -> { // RAILGUN - spread radius
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            Railgun.fireStraight(user, user.getEyePos(), user.getRotationVec(1.0f), DoubleArgumentType.getDouble(source, "radius"));
+            source.getSource().sendFeedback(() -> Text.literal("Railgun incoming...").formatted(Formatting.YELLOW), true);
+            return 1;
+        }))).build());
+    }
     private static void buildSpawnWither(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("wither").executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
