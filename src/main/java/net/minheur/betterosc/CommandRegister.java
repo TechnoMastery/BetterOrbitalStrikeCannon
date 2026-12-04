@@ -69,52 +69,31 @@ public final class CommandRegister {
         buildGiveCrashPig(giveNode);
         buildGiveConcentrated(giveNode);
     }
-    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {
-        // DARKNESS
-
-        spawnNode.addChild(literal("darkness")
-                .executes(source -> { // DARKNESS
-                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                        return 0;
-                    int duration = ConfigHandler.getConfig().darknessDuration;
-                    int radius = ConfigHandler.getConfig().darknessRadius;
-                    Darkness.apply(user, radius, duration);
-                    source.getSource().sendFeedback(() ->
-                                    Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                            true);
-                    return 1;
-                })
-                .then(argument("duration", IntegerArgumentType.integer())
-                        .executes(source -> { // DARKNESS - duration
-                            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                return 0;
-                            int duration = IntegerArgumentType.getInteger(source, "duration");
-                            int radius = ConfigHandler.getConfig().darknessRadius;
-                            Darkness.apply(user, radius, duration);
-                            source.getSource().sendFeedback(() ->
-                                            Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                                    true);
-                            return 1;
-                        })
-                        .then(argument("radius", IntegerArgumentType.integer())
-                                .executes(source -> { // DARKNESS - duration & radius
-                                    if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user))
-                                        return 0;
-                                    int duration = IntegerArgumentType.getInteger(source, "duration");
-                                    int radius = IntegerArgumentType.getInteger(source, "radius");
-                                    Darkness.apply(user, radius, duration);
-                                    source.getSource().sendFeedback(() ->
-                                                    Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY),
-                                            true);
-                                    return 1;
-                                }))
-                )
-
-                .build());
-    }
+    private static void regSpawn(LiteralCommandNode<ServerCommandSource> spawnNode) {}
 
     // ---
 
+    private static void buildSpawnDarkness(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
+        spawnNode.addChild(literal("darkness").executes(source -> { // DARKNESS
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int duration = ConfigHandler.getConfig().darknessDuration;
+            int radius = ConfigHandler.getConfig().darknessRadius;
+            Darkness.apply(user, radius, duration);
+            source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + duration + " in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
+            return 1;
+        }).then(argument("duration", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - duration
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            int radius = ConfigHandler.getConfig().darknessRadius;
+            Darkness.apply(user, radius, intTo1(source, "duration"));
+            source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + intTo1(source, "duration") + "s in " + radius + " blocks.").formatted(Formatting.DARK_GRAY), true);
+            return 1;
+        }).then(argument("radius", IntegerArgumentType.integer()).executes(source -> { // DARKNESS - duration & radius
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            Darkness.apply(user, intTo1(source, "radius"), intTo1(source, "duration"));
+            source.getSource().sendFeedback(() -> Text.literal("Darkness applied for " + intTo1(source, "duration") + "s in " + intTo1(source, "radius") + " blocks.").formatted(Formatting.DARK_GRAY), true);
+            return 1;
+        }))).build());
+    }
     private static void buildSpawnRailgun(@NonNull LiteralCommandNode<ServerCommandSource> spawnNode) {
         spawnNode.addChild(literal("railgun").then(literal("straight").executes(source -> { // RAILGUN
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
