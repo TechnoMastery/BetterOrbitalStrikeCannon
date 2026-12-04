@@ -506,6 +506,11 @@ public final class CommandRegister {
                 true
         );
     }
+    private static void messageSpawn(@NonNull CommandContext<ServerCommandSource> source, Formatting color, XYZWorldData target, String name) {
+        source.getSource().sendFeedback(
+                () -> Text.literal("<!> " + name + " Incoming <!> x " + target.x + " z " + target.z).formatted(color),
+                true);
+    }
 
     private static void give(@NonNull ServerPlayerEntity player, ItemStack stack) {
         if (!player.giveItemStack(stack))
