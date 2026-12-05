@@ -410,7 +410,7 @@ public final class CommandRegister {
     private static void buildGiveConcentrated(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("concentrated").executes(source -> {
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
-            giveConcentrated(user, 1, Vec2ArgumentType.getVec2(source, "target"));
+            giveConcentrated(user, 1, null);
             messageGive(source, Formatting.BLUE, 1, "Concentrated Shot");
             return 1;
         }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
