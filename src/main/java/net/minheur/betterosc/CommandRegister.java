@@ -467,7 +467,7 @@ public final class CommandRegister {
         public static @NonNull XYZWorldData unbox(@NonNull ServerPlayerEntity player, Vec2f target) {
             Integer x = target == null ? null : (int) target.x;
             Integer z = target == null ? null : (int) target.y;
-            RegistryKey<World> world = player.getEntityWorld().getRegistryKey();
+            RegistryKey<World> world = target == null ? null : player.getEntityWorld().getRegistryKey();
             return new XYZWorldData(x, null, z, world);
         }
         public static @NonNull XYZWorldData unbox(@NonNull ServerPlayerEntity player, Vec3d target) {
