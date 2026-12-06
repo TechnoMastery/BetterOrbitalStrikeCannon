@@ -6,6 +6,7 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -32,20 +33,20 @@ public final class Nuke {
     public static final String TYPE_MOBILE = "nuke_mobile";
 
     @Contract("_, null, !null, _ -> fail; _, !null, null, _ -> fail; _, null, null, !null -> fail; _, !null, !null, null -> fail")
-    public static @NonNull ItemStack create(int ringAmount, @Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {
+    public static @NonNull ItemStack create(@Nullable Integer ringAmount, @Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {
         // check null states
         checkPositionedArgumentsNullStates(x, z, world);
         ItemStack stack = mkDefaultRod();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Nuke shot"));
 
         NbtCompound nbt = nullableXZNbt(x, z, world, TYPE_MOBILE, TYPE_FIXED);
-        nbt.putInt("ring_amount", ringAmount);
+        if (ringAmount != null) nbt.putInt("ring_amount", ringAmount);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
     }
-    public static @NonNull ItemStack create(int ringAmount) {
-        return create(ringAmount, null, null, null);
+    public static @NonNull ItemStack create() {
+        return create(null, null, null, null);
     }
 
     public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
@@ -56,21 +57,21 @@ public final class Nuke {
             UsedItemsHandler.getUsedItems().add(itemUUID);
 
             ServerWorld world = player.getEntityWorld();
+            MinecraftServer server = world.getServer();
+            if (server == null) return ActionResult.PASS;
 
             ResultXZDim resultXZDim = getXZDim(nbt, world, player);
             if (resultXZDim.returnsPass()) return ActionResult.PASS;
             int x = resultXZDim.x(), z = resultXZDim.z();
             ServerWorld targetWorld = resultXZDim.targetWorld();
 
-            Integer ringAmount = nbt.getInt("ring_amount").orElse(null);
-            if (ringAmount == null) return ActionResult.PASS;
-
+            int ringAmount = nbt.getInt("ring_amount").orElse(ConfigHandler.getConfig().nukeRingAmount);
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
-            world.getServer().execute(() -> new Timer().schedule(new TimerTask() {
+            server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    world.getServer().execute(() -> spawn(targetWorld, x, z, ringAmount));
+                    server.execute(() -> spawn(targetWorld, x, z, ringAmount));
                 }
             }, delay));
 

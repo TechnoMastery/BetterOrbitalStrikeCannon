@@ -289,8 +289,7 @@ public final class CommandRegister {
     }
     private static void giveNuke(ServerPlayerEntity player, int amount, @Nullable Vec2f target, @Nullable Integer ringAmount) {
         XYZWorldData data = XYZWorldData.unbox(player, target);
-        int rings = ringAmount == null ? ConfigHandler.getConfig().nukeRingAmount : ringAmount; // todo: just pass null
-        for (int i = 0; i < amount; i++) give(player, Nuke.create(rings, data.x, data.y, data.world));
+        for (int i = 0; i < amount; i++) give(player, Nuke.create(ringAmount, data.x, data.y, data.world));
     }
 
     private static void buildGiveStab(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
