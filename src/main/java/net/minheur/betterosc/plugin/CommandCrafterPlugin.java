@@ -65,10 +65,7 @@ public class CommandCrafterPlugin {
 
                 yield Nuke.create(ringAmount, x, z, crafter.getEntityWorld().getRegistryKey());
             }
-            case Nuke.TYPE_MOBILE -> {
-                int ringAmount = result.getExtra().get("ringAmount").getAsInt();
-                yield Nuke.create(ringAmount);
-            }
+            case Nuke.TYPE_MOBILE -> Nuke.create();
             case BlueSkull.TYPE_FIXED -> {
                 JsonElement skullAmountEle = result.getExtra().get("skullAmount");
                 JsonElement maxSkullAngleEle = result.getExtra().get("skullAngle");

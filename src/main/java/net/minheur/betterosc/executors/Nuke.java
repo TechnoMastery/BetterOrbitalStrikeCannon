@@ -32,20 +32,20 @@ public final class Nuke {
     public static final String TYPE_MOBILE = "nuke_mobile";
 
     @Contract("_, null, !null, _ -> fail; _, !null, null, _ -> fail; _, null, null, !null -> fail; _, !null, !null, null -> fail")
-    public static @NonNull ItemStack create(int ringAmount, @Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {
+    public static @NonNull ItemStack create(@Nullable Integer ringAmount, @Nullable Integer x, @Nullable Integer z, @Nullable RegistryKey<World> world) {
         // check null states
         checkPositionedArgumentsNullStates(x, z, world);
         ItemStack stack = mkDefaultRod();
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Nuke shot"));
 
         NbtCompound nbt = nullableXZNbt(x, z, world, TYPE_MOBILE, TYPE_FIXED);
-        nbt.putInt("ring_amount", ringAmount);
+        if (ringAmount != null) nbt.putInt("ring_amount", ringAmount);
 
         stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(nbt));
         return stack;
     }
-    public static @NonNull ItemStack create(int ringAmount) {
-        return create(ringAmount, null, null, null);
+    public static @NonNull ItemStack create() {
+        return create(null, null, null, null);
     }
 
     public static ActionResult handle(ServerPlayerEntity player, UUID itemUUID, NbtCompound nbt, Hand hand, ItemStack stack) {
