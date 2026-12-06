@@ -6,6 +6,7 @@ import net.minecraft.entity.TntEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.text.Text;
@@ -56,6 +57,8 @@ public final class Nuke {
             UsedItemsHandler.getUsedItems().add(itemUUID);
 
             ServerWorld world = player.getEntityWorld();
+            MinecraftServer server = world.getServer();
+            if (server == null) return ActionResult.PASS;
 
             ResultXZDim resultXZDim = getXZDim(nbt, world, player);
             if (resultXZDim.returnsPass()) return ActionResult.PASS;
@@ -63,13 +66,12 @@ public final class Nuke {
             ServerWorld targetWorld = resultXZDim.targetWorld();
 
             int ringAmount = nbt.getInt("ring_amount").orElse(ConfigHandler.getConfig().nukeRingAmount);
-
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
-            world.getServer().execute(() -> new Timer().schedule(new TimerTask() {
+            server.execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
                 public void run() {
-                    world.getServer().execute(() -> spawn(targetWorld, x, z, ringAmount));
+                    server.execute(() -> spawn(targetWorld, x, z, ringAmount));
                 }
             }, delay));
 
