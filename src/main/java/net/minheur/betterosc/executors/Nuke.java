@@ -62,8 +62,7 @@ public final class Nuke {
             int x = resultXZDim.x(), z = resultXZDim.z();
             ServerWorld targetWorld = resultXZDim.targetWorld();
 
-            Integer ringAmount = nbt.getInt("ring_amount").orElse(null);
-            if (ringAmount == null) return ActionResult.PASS;
+            int ringAmount = nbt.getInt("ring_amount").orElse(ConfigHandler.getConfig().nukeRingAmount);
 
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
 
