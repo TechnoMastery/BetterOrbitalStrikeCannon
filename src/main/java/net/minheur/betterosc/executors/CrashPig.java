@@ -21,6 +21,7 @@ import net.minheur.betterosc.ConfigHandler;
 import net.minheur.betterosc.UsedItemsHandler;
 import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Timer;
 import java.util.TimerTask;
@@ -30,7 +31,7 @@ public final class CrashPig {
     public static final String TYPE = "crash_pig";
 
     @Contract("_, _, _, null, _ -> fail")
-    public static @NonNull ItemStack create(int x, int y, int z, RegistryKey<World> targetWorld, Integer amount) {
+    public static @NonNull ItemStack create(int x, int y, int z, RegistryKey<World> targetWorld, @Nullable Integer amount) {
         ItemStack stack = new ItemStack(Items.FISHING_ROD);
         stack.set(DataComponentTypes.CUSTOM_NAME, Text.literal("Orbital CrashPig Cannon"));
         stack.set(DataComponentTypes.DAMAGE, stack.getMaxDamage() -1);
