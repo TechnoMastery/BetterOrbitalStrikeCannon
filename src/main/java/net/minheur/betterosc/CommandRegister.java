@@ -134,13 +134,13 @@ public final class CommandRegister {
         }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // NUKE - x z
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
             XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
-            Nuke.spawn(source.getSource().getWorld(), target.x, target.y, ConfigHandler.getConfig().nukeRingAmount);
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, ConfigHandler.getConfig().nukeRingAmount);
             messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
             return 1;
         }).then(argument("ringAmount", IntegerArgumentType.integer()).executes(source -> { // NUKE - x z & ring amount
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
             XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
-            Nuke.spawn(source.getSource().getWorld(), target.x, target.y, intTo1(source, "ringAmount"));
+            Nuke.spawn(source.getSource().getWorld(), target.x, target.z, intTo1(source, "ringAmount"));
             messageSpawn(source, Formatting.DARK_RED, target, "Nuke");
             return 1;
         }))).build());
@@ -155,7 +155,7 @@ public final class CommandRegister {
         }).then(argument("target", Vec2ArgumentType.vec2()).executes(source -> { // STAB - x z
             if (!(source.getSource().getEntity() instanceof ServerPlayerEntity player)) return 0;
             XYZWorldData target = XYZWorldData.unbox(player, Vec2ArgumentType.getVec2(source, "target"));
-            Stab.spawn(source.getSource().getWorld(), target.x, target.y);
+            Stab.spawn(source.getSource().getWorld(), target.x, target.z);
             messageSpawn(source, Formatting.RED, target, "Stab");
             return 1;
         })).build());
