@@ -56,6 +56,8 @@ public final class ConfigHandler {
     }
 
     public static class ConfigData {
+        public final boolean displayWelcomeMessage = true;
+
         public final double rodCastDelay = 0.75f;
 
         // railgun
