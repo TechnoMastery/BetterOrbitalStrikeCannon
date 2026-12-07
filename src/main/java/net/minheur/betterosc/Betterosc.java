@@ -20,7 +20,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class Betterosc implements ModInitializer {
 
     public static final String MODID = "betterosc";
-    public static final Logger LOGGER = LoggerFactory.getLogger(MODID);
 
     public static final AtomicBoolean isCommandCrafterModPresent = new AtomicBoolean(false);
 
