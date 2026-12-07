@@ -9,6 +9,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.Hand;
 import net.minheur.betterosc.plugin.DefaultRecipesHandler;
 import net.minheur.betterosc.plugin.CommandCrafterPlugin;
+import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,7 +43,7 @@ public final class Betterosc implements ModInitializer {
         CommandRegister.register();
     }
 
-    public static void breakOrbitalCallItem(ServerPlayerEntity player, Hand hand, ItemStack stack) {
+    public static void breakOrbitalCallItem(@NonNull ServerPlayerEntity player, Hand hand, @NonNull ItemStack stack) {
         player.sendEquipmentBreakStatus(stack.getItem(), hand == Hand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND);
         if (hand == Hand.MAIN_HAND) {
             player.getInventory().setStack(player.getInventory().getSlotWithStack(stack), ItemStack.EMPTY);
