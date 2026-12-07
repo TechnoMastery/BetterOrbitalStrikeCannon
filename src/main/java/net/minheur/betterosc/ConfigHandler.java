@@ -3,6 +3,8 @@ package net.minheur.betterosc;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -10,11 +12,12 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 
 public final class ConfigHandler {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path CONFIG_PATH = FabricLoader.getInstance().getConfigDir().resolve("betterosc").resolve("orbital_strike.json");
+    private static final Logger log =
+            LoggerFactory.getLogger("BetterOSC/config");
 
     private static ConfigData config;
 
@@ -30,7 +33,7 @@ public final class ConfigHandler {
                 }
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to load config !", e);
             loadDefault();
         }
     }
@@ -39,7 +42,7 @@ public final class ConfigHandler {
         try (Writer writer = new FileWriter(CONFIG_PATH.toFile())) {
             GSON.toJson(config, writer);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error("Failed to save config !", e);
         }
     }
 
