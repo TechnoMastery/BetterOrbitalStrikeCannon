@@ -3,13 +3,13 @@
   "id": "betterosc",
   "version": "${version}",
   "name": "betterOSC",
-  "description": "",
+  "description": "Nuke Everything.",
   "authors": ["Minheur2000"],
   "contact": {
     "discord": "https://discord.gg/Hvr5Pa22NW",
     "homepage": "https://technomastery.github.io/pages/mc-mods/#betterosc",
-    "sources": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon/",
-    "issues": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon/issues"
+    "sources": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon-fabric1.21.11/",
+    "issues": "https://github.com/TechnoMastery/BetterOrbitalStrikeCannon-fabric1.21.11/issues"
   },
   "license": "MIT",
   "icon": "assets/betterosc/icon.png",
