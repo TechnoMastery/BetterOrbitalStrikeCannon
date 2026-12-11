@@ -42,14 +42,10 @@ public final class ExecutorHandler {
                 ChargedProjectilesComponent charged = stack.get(DataComponentTypes.CHARGED_PROJECTILES);
                 if (charged == null || charged.isEmpty()) return ActionResult.PASS;
 
-                switch (type) {
-                    case Railgun.TYPE_STRAIGHT -> {
-                        return Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
-                    }
-                    default -> {
-                        return ActionResult.PASS;
-                    }
-                }
+                return switch (type) {
+                    case Railgun.TYPE_STRAIGHT -> Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
+                    default -> ActionResult.PASS;
+                };
             }
 
             // ROD
