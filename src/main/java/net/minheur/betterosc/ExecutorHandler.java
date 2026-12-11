@@ -66,6 +66,7 @@ public final class ExecutorHandler {
                     case Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack, false);
                     case Darkness.TYPE -> Darkness.handle(serverPlayer, uuid, nbt, hand, stack);
                     case CrashPig.TYPE -> CrashPig.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case InstantCart.TYPE -> InstantCart.handle(serverPlayer, uuid, hand, stack);
                     default -> ActionResult.PASS;
                 };
 
