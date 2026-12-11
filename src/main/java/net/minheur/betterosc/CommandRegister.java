@@ -58,6 +58,7 @@ public final class CommandRegister {
     }
 
     private static void regGive(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        buildGiveInstaCart(giveNode);
         buildGiveDarkness(giveNode);
         buildGiveRailgun(giveNode);
         buildGiveWither(giveNode);
@@ -192,6 +193,23 @@ public final class CommandRegister {
     }
 
     // ---
+
+    private static void buildGiveInstaCart(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
+        giveNode.addChild(literal("instaCart").executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveInstaCart(user, 1);
+            messageGive(source, Formatting.RED, 1, "Cart");
+            return 1;
+        }).then(argument("amount", IntegerArgumentType.integer()).executes(source -> {
+            if (!(source.getSource().getEntity() instanceof ServerPlayerEntity user)) return 0;
+            giveInstaCart(user, amount(source));
+            messageGive(source, Formatting.RED, amount(source), "Cart");
+            return 1;
+        })).build());
+    }
+    private static void giveInstaCart(ServerPlayerEntity player, int amount) {
+        for (int i = 0; i < amount; i ++) give(player, InstantCart.create());
+    }
 
     private static void buildGiveDarkness(@NonNull LiteralCommandNode<ServerCommandSource> giveNode) {
         giveNode.addChild(literal("darkness").executes(source -> { // DARKNESS
