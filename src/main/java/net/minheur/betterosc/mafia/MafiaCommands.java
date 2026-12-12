@@ -39,7 +39,11 @@ public final class MafiaCommands {
             Collection<ServerPlayerEntity> targets = EntityArgumentType.getPlayers(source, "player");
             MafiaPlayersState state = MafiaPlayersState.get(server);
             int passed = 0, failed = 0;
-            for (ServerPlayerEntity target : targets) if (state.addMafiaPlayer(target.getUuid())) passed++; else failed++;
+            for (ServerPlayerEntity target : targets) if (state.addMafiaPlayer(target.getUuid())) {
+                target.sendMessage(Text.literal("You have been added to the Invis Mafia. Here is 15 mins of free invis."));
+                target.addStatusEffect(MafiaInvisHandler.getStartupInvisEffect());
+                passed++;
+            } else failed++;
             final int finalPassed = passed, finalFailed = failed;
             source.getSource().sendFeedback(() -> Text.literal("Operation completed ! ")
                             .append(Text.literal(finalPassed + " players added to the Mafia").formatted(Formatting.GREEN))
