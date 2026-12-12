@@ -42,14 +42,10 @@ public final class ExecutorHandler {
                 ChargedProjectilesComponent charged = stack.get(DataComponentTypes.CHARGED_PROJECTILES);
                 if (charged == null || charged.isEmpty()) return ActionResult.PASS;
 
-                switch (type) {
-                    case Railgun.TYPE_STRAIGHT -> {
-                        return Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
-                    }
-                    default -> {
-                        return ActionResult.PASS;
-                    }
-                }
+                return switch (type) {
+                    case Railgun.TYPE_STRAIGHT -> Railgun.handle(serverPlayer, uuid, nbt, stack, hand);
+                    default -> ActionResult.PASS;
+                };
             }
 
             // ROD
@@ -66,6 +62,7 @@ public final class ExecutorHandler {
                     case Wolves.TYPE_FIXED -> Wolves.handle(serverPlayer, uuid, nbt, hand, stack, false);
                     case Darkness.TYPE -> Darkness.handle(serverPlayer, uuid, nbt, hand, stack);
                     case CrashPig.TYPE -> CrashPig.handle(serverPlayer, uuid, nbt, hand, stack);
+                    case InstantCart.TYPE -> InstantCart.handle(serverPlayer, uuid, hand, stack);
                     default -> ActionResult.PASS;
                 };
 
