@@ -20,6 +20,7 @@ public final class MafiaPlayersState extends PersistentState {
 
     // DATA
     private final List<UUID> mafiaLeaders;
+    private final List<Invite> invites;
     private final List<UUID> mafiaPlayers;
 
     private static final Codec<MafiaPlayersState> CODEC =
@@ -27,6 +28,9 @@ public final class MafiaPlayersState extends PersistentState {
                     Codec.list(Uuids.CODEC)
                             .fieldOf("mafia_leaders")
                             .forGetter(state -> state.mafiaLeaders),
+                    Codec.list(Invite.CODEC)
+                            .fieldOf("invites")
+                            .forGetter(state -> state.invites),
                     Codec.list(Uuids.CODEC)
                             .fieldOf("mafia_players")
                             .forGetter(state -> state.mafiaPlayers)
@@ -36,10 +40,11 @@ public final class MafiaPlayersState extends PersistentState {
             new PersistentStateType<>(DATA_ID, MafiaPlayersState::new, CODEC, null);
 
     public MafiaPlayersState() {
-        this(new ArrayList<>(), new ArrayList<>());
+        this(new ArrayList<>(), new ArrayList<>(), new ArrayList<>());
     }
-    public MafiaPlayersState(List<UUID> mafiaLeaders, List<UUID> mafiaPlayers) {
+    public MafiaPlayersState(List<UUID> mafiaLeaders, List<Invite> invites, List<UUID> mafiaPlayers) {
         this.mafiaLeaders = new ArrayList<>(mafiaLeaders);
+        this.invites = new ArrayList<>(invites);
         this.mafiaPlayers = new ArrayList<>(mafiaPlayers);
     }
 
@@ -86,17 +91,54 @@ public final class MafiaPlayersState extends PersistentState {
         return mafiaLeaders.contains(uuid);
     }
 
-    public enum ChangeResult {
-        SUCCESS,
-        NOT_MAFIA,
-        ALREADY,
-        LEADER
+    public boolean isInvited(UUID player) {
+        for (Invite invite : invites) if (invite.invited.equals(player)) return true;
+        return false;
+    }
+    public ChangeResult addInvite(UUID invited, UUID inviter) {
+        if (mafiaPlayers.contains(invited)) return ChangeResult.ALREADY;
+        if (isInvited(invited)) return ChangeResult.INVITED;
+        invites.add(new Invite(invited, inviter));
+        markDirty();
+        return ChangeResult.SUCCESS;
+    }
+    public boolean removeInvite(UUID invited) {
+        for (Invite invite : invites) if (invite.invited.equals(invited)) {
+            invites.remove(invite);
+            markDirty();
+            return true;
+        }
+        return false;
     }
 
     // full getters
     @Contract(pure = true)
     public @NonNull @Unmodifiable List<UUID> getMafiaPlayers() {
         return List.copyOf(mafiaPlayers);
+    }
+    @Contract(pure = true)
+    public @NonNull @Unmodifiable List<Invite> getInvites() {
+        return List.copyOf(invites);
+    }
+    @Contract(pure = true)
+    public @NonNull @Unmodifiable List<UUID> getLeaders() {
+        return List.copyOf(mafiaLeaders);
+    }
+
+    public enum ChangeResult {
+        SUCCESS,
+        NOT_MAFIA,
+        ALREADY,
+        LEADER,
+        INVITED
+    }
+
+    public record Invite(UUID invited, UUID inviter) {
+        public static final Codec<Invite> CODEC =
+                RecordCodecBuilder.create(instance -> instance.group(
+                        Uuids.CODEC.fieldOf("invited").forGetter(Invite::invited),
+                        Uuids.CODEC.fieldOf("inviter").forGetter(Invite::inviter)
+                ).apply(instance, Invite::new));
     }
 
 }
