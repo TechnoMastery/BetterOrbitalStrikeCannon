@@ -19,10 +19,14 @@ public final class MafiaPlayersState extends PersistentState {
     private static final String DATA_ID = "betterosc_mafia_players";
 
     // DATA
+    private final List<UUID> mafiaLeaders;
     private final List<UUID> mafiaPlayers;
 
     private static final Codec<MafiaPlayersState> CODEC =
             RecordCodecBuilder.create(instance -> instance.group(
+                    Codec.list(Uuids.CODEC)
+                            .fieldOf("mafia_leaders")
+                            .forGetter(state -> state.mafiaLeaders),
                     Codec.list(Uuids.CODEC)
                             .fieldOf("mafia_players")
                             .forGetter(state -> state.mafiaPlayers)
@@ -32,9 +36,10 @@ public final class MafiaPlayersState extends PersistentState {
             new PersistentStateType<>(DATA_ID, MafiaPlayersState::new, CODEC, null);
 
     public MafiaPlayersState() {
-        this(new ArrayList<>());
+        this(new ArrayList<>(), new ArrayList<>());
     }
-    public MafiaPlayersState(List<UUID> mafiaPlayers) {
+    public MafiaPlayersState(List<UUID> mafiaLeaders, List<UUID> mafiaPlayers) {
+        this.mafiaLeaders = new ArrayList<>(mafiaLeaders);
         this.mafiaPlayers = new ArrayList<>(mafiaPlayers);
     }
 
@@ -52,14 +57,40 @@ public final class MafiaPlayersState extends PersistentState {
             return true;
         } else return false;
     }
-    public boolean removeMafiaPlayer(UUID uuid) {
+    public ChangeResult removeMafiaPlayer(UUID uuid) {
+        if (mafiaLeaders.contains(uuid)) return ChangeResult.LEADER;
         if (mafiaPlayers.remove(uuid)) {
+            markDirty();
+            return ChangeResult.SUCCESS;
+        } else return ChangeResult.ALREADY;
+    }
+    public boolean isMafiaPlayer(UUID uuid) {
+        return mafiaPlayers.contains(uuid);
+    }
+
+    public ChangeResult addMafiaLeader(UUID uuid) {
+        if (!mafiaPlayers.contains(uuid)) return ChangeResult.NOT_MAFIA;
+        if (!mafiaLeaders.contains(uuid)) {
+            mafiaLeaders.add(uuid);
+            markDirty();
+            return ChangeResult.SUCCESS;
+        } else return ChangeResult.ALREADY;
+    }
+    public boolean removeMafiaLeader(UUID uuid) {
+        if (mafiaLeaders.remove(uuid)) {
             markDirty();
             return true;
         } else return false;
     }
-    public boolean isMafiaPlayer(UUID uuid) {
-        return mafiaPlayers.contains(uuid);
+    public boolean isMafiaLeader(UUID uuid) {
+        return mafiaLeaders.contains(uuid);
+    }
+
+    public enum ChangeResult {
+        SUCCESS,
+        NOT_MAFIA,
+        ALREADY,
+        LEADER
     }
 
     // full getters
