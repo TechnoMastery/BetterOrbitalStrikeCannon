@@ -10,6 +10,7 @@ import net.minecraft.world.PersistentStateType;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.Unmodifiable;
 import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,6 +110,10 @@ public final class MafiaPlayersState extends PersistentState {
             return true;
         }
         return false;
+    }
+    public @Nullable UUID getInviter(UUID invited) {
+        for (Invite i : invites) if (i.invited.equals(invited)) return i.inviter;
+        return null;
     }
 
     // full getters
