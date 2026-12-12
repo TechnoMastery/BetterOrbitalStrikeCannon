@@ -71,6 +71,8 @@ public final class InstantCart {
     public static void spawn(@NonNull World world, double x, double y, double z) {
         TntMinecartEntity cart = new TntMinecartEntity(EntityType.TNT_MINECART, world);
         cart.setPos(x, y, z);
+        cart.setVelocity(0.0, -1.0, 0.0);
+        cart.velocityDirty = true;
         world.spawnEntity(cart);
     }
 }
