@@ -49,7 +49,7 @@ public final class InstantCart {
 
             long delay = (long) (ConfigHandler.getConfig().rodCastDelay * 1000.0f);
             World targetWorld = player.getEntityWorld();
-            double x = player.getX(), y = player.getY(), z = player.getZ();
+            double x = player.getX(), y = player.getY() +1, z = player.getZ();
 
             world.getServer().execute(() -> new Timer().schedule(new TimerTask() {
                 @Override
@@ -57,7 +57,7 @@ public final class InstantCart {
                     assert world.getServer() != null;
                     world.getServer().execute(() -> spawn(targetWorld, x, y, z));
                 }
-            }, delay));
+            }, delay /2));
 
             return ActionResult.PASS;
 
