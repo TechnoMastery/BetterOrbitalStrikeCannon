@@ -29,6 +29,9 @@ public final class MafiaCommands {
             main.addChild(admin);
             main.addChild(leader);
 
+            registerGlobal(main);
+            registerLeader(leader);
+            registerAdmin(admin);
         });
     }
 
