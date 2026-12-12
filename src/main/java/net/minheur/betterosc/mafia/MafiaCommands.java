@@ -32,6 +32,38 @@ public final class MafiaCommands {
         });
     }
 
+    private static void registerGlobal(@NonNull LiteralCommandNode<ServerCommandSource> main) {
+        main.addChild(literal("accept").executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            ServerPlayerEntity player = source.getSource().getPlayer();
+            assert player != null;
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            if (state.isMafiaPlayer(player.getUuid())) {
+                source.getSource().sendError(Text.literal("You already are in the Invis Mafia."));
+                return 0;
+            }
+            if (!state.isInvited(player.getUuid())) {
+                source.getSource().sendError(Text.literal("You are not invited to the Invis Mafia."));
+                return 0;
+            }
+            state.removeInvite(player.getUuid());
+            state.addMafiaPlayer(player.getUuid());
+            player.addStatusEffect(MafiaInvisHandler.getStartupInvisEffect());
+            source.getSource().sendFeedback(() -> Text.literal("You joined the Invis Mafia. Here is 15min of free invis."), true);
+            return 1;
+        }).build());
+        main.addChild(literal("decline").executes(source -> {
+            MinecraftServer server = getServer(source);
+            if (server == null) return 0;
+            ServerPlayerEntity player = source.getSource().getPlayer();
+            assert player != null;
+            MafiaPlayersState state = MafiaPlayersState.get(server);
+            state.removeInvite(player.getUuid());
+            source.getSource().sendFeedback(() -> Text.literal("Declined any incoming invites from the Mafia."), false);
+            return 1;
+        }).build());
+    }
     private static void registerLeader(@NonNull LiteralCommandNode<ServerCommandSource> leaderNode) {
         leaderNode.addChild(literal("invite").then(argument("players", EntityArgumentType.players()).executes(source -> {
             MinecraftServer server = getServer(source);
@@ -45,6 +77,7 @@ public final class MafiaCommands {
                 if (state.isMafiaPlayer(target.getUuid())) { member++; continue; }
                 if (state.isInvited(target.getUuid())) { invited++; continue; }
                 state.addInvite(target.getUuid(), inviter);
+                target.sendMessage(Text.literal("You were invited to the Invis Mafia. Do /invisMafia accept or /invisMafia decline"));
                 passed++;
             }
             final int finalPassed = passed, finalMembers = member, finalInvited = invited;
